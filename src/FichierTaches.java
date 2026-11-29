@@ -1,4 +1,3 @@
-
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -12,6 +11,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class FichierTaches {
+
+    private static final String SEPARATEUR = "\t";
 
     public static class FormatInvalideException extends IOException {
         public FormatInvalideException(String message) {
@@ -41,10 +42,10 @@ public class FichierTaches {
 
             for (Tache tache : taches) {
                 writer.write(
-                    tache.getId() + "\t"
-                    + tache.getTitre() + "\t"
-                    + tache.getPriorite() + "\t"
-                    + (tache.getEcheance() == null ? "" : tache.getEcheance().toString()) + "\t"
+                    tache.getId() + SEPARATEUR
+                    + tache.getTitre() + SEPARATEUR
+                    + tache.getPriorite() + SEPARATEUR
+                    + (tache.getEcheance() == null ? "" : tache.getEcheance().toString()) + SEPARATEUR
                     + tache.estTerminee()
                 );
 
@@ -78,7 +79,7 @@ public class FichierTaches {
     private Tache convertirLigne(String ligne, Set<Integer> ids)
             throws FormatInvalideException {
 
-        String[] champs = ligne.split("\t", -1);
+        String[] champs = ligne.split(SEPARATEUR, -1);
 
         if (champs.length != 5) {
             throw new FormatInvalideException("Nombre de champs invalide.");
