@@ -114,13 +114,7 @@ private boolean sauvegarder() {
             // La création attend la validation de tous les champs :
             // une annulation ne crée donc aucune tâche.
             Tache tache = gestion.ajouter(titre, priorite, echeance);
-
-            System.out.println("\nTâche ajoutée avec succès.\n");
-            System.out.println("Identifiant : " + tache.getId());
-            System.out.println("Titre       : " + tache.getTitre());
-            System.out.println("Priorité    : " + tache.getPriorite());
-            System.out.println("Échéance    : " + tache.afficherEcheance());
-            System.out.println("Statut      : " + tache.getStatut());
+            afficherTacheAjoutee(tache);
 
         } catch (Annulation e) {
             System.out.println("Ajout annulé. Aucune tâche n’a été ajoutée.");
@@ -170,6 +164,15 @@ private boolean sauvegarder() {
                 System.out.println("Corrigez la saisie ou tapez /annuler.");
             }
         }
+    }
+
+    private void afficherTacheAjoutee(Tache tache) {
+        System.out.println("\nTâche ajoutée avec succès.\n");
+        System.out.println("Identifiant : " + tache.getId());
+        System.out.println("Titre       : " + tache.getTitre());
+        System.out.println("Priorité    : " + tache.getPriorite());
+        System.out.println("Échéance    : " + tache.afficherEcheance());
+        System.out.println("Statut      : " + tache.getStatut());
     }
 
 private void gererEcheance() {
