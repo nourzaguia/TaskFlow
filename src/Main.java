@@ -109,21 +109,7 @@ private boolean sauvegarder() {
         try {
             String titre = saisirTitre();
             Priorite priorite = saisirPriorite();
-
-            System.out.println("\nÉchéance au format AAAA-MM-JJ");
-            System.out.println("Appuyez sur Entrée pour ne pas préciser d’échéance.");
-
-            LocalDate echeance;
-            while (true) {
-                String valeur = saisirAjout("Votre échéance : ");
-                try {
-                    echeance = valeur.isEmpty() ? null : Tache.lireDate(valeur);
-                    break;
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Erreur : " + e.getMessage());
-                    System.out.println("Corrigez la saisie ou tapez /annuler.");
-                }
-            }
+            LocalDate echeance = saisirEcheance();
             
             // La création attend la validation de tous les champs :
             // une annulation ne crée donc aucune tâche.
@@ -169,6 +155,22 @@ private boolean sauvegarder() {
             }
         }
     }  
+
+
+    private LocalDate saisirEcheance() {
+        System.out.println("\nÉchéance au format AAAA-MM-JJ");
+        System.out.println("Appuyez sur Entrée pour ne pas préciser d’échéance.");
+
+        while (true) {
+            String valeur = saisirAjout("Votre échéance : ");
+            try {
+                return valeur.isEmpty() ? null : Tache.lireDate(valeur);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : " + e.getMessage());
+                System.out.println("Corrigez la saisie ou tapez /annuler.");
+            }
+        }
+    }
 
 private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
