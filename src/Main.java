@@ -108,21 +108,7 @@ private boolean sauvegarder() {
 
         try {
             String titre = saisirTitre();
-
-            System.out.println("\nPriorité : Basse, Normale ou Élevée");
-            System.out.println("Appuyez sur Entrée pour choisir Normale.");
-
-            Priorite priorite;
-            while (true) {
-                String valeur = saisirAjout("Votre priorité : ");
-                try {
-                    priorite = valeur.isEmpty() ? Priorite.NORMALE : Priorite.lire(valeur);
-                    break;
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Erreur : " + e.getMessage());
-                    System.out.println("Corrigez la saisie ou tapez /annuler.");
-                }
-            }
+            Priorite priorite = saisirPriorite();
 
             System.out.println("\nÉchéance au format AAAA-MM-JJ");
             System.out.println("Appuyez sur Entrée pour ne pas préciser d’échéance.");
@@ -167,7 +153,22 @@ private boolean sauvegarder() {
             System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
         }
         return titre;
-    }   
+    } 
+    
+    private Priorite saisirPriorite() {
+        System.out.println("\nPriorité : Basse, Normale ou Élevée");
+        System.out.println("Appuyez sur Entrée pour choisir Normale.");
+
+        while (true) {
+            String valeur = saisirAjout("Votre priorité : ");
+            try {
+                return valeur.isEmpty() ? Priorite.NORMALE : Priorite.lire(valeur);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : " + e.getMessage());
+                System.out.println("Corrigez la saisie ou tapez /annuler.");
+            }
+        }
+    }  
 
 private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
