@@ -107,13 +107,7 @@ private boolean sauvegarder() {
         System.out.println("\nAJOUTER UNE TÂCHE\n");
 
         try {
-            String titre;
-            while (true) {
-                titre = saisirAjout("Titre : ");
-                if (!titre.isBlank()) break;
-                System.out.println("Erreur : le titre est obligatoire.");
-                System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
-            }
+            String titre = saisirTitre();
 
             System.out.println("\nPriorité : Basse, Normale ou Élevée");
             System.out.println("Appuyez sur Entrée pour choisir Normale.");
@@ -162,6 +156,18 @@ private boolean sauvegarder() {
             System.out.println("Erreur : " + e.getMessage());
         }
     }
+
+
+    private String saisirTitre() {
+        String titre;
+        while (true) {
+            titre = saisirAjout("Titre : ");
+            if (!titre.isBlank()) break;
+            System.out.println("Erreur : le titre est obligatoire.");
+            System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
+        }
+        return titre;
+    }   
 
 private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
