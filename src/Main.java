@@ -153,7 +153,7 @@ private boolean sauvegarder() {
             System.out.println("Identifiant : " + tache.getId());
             System.out.println("Titre       : " + tache.getTitre());
             System.out.println("Priorité    : " + tache.getPriorite());
-            System.out.println("Échéance    : " + tache.afficherEcheance());
+            System.out.println("Échéance    : " + tache.formaterEcheance());
             System.out.println("Statut      : " + tache.getStatut());
 
         } catch (Annulation e) {
@@ -167,7 +167,7 @@ private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
         Tache tache = choisirTache();
         if (tache == null) return;
-        System.out.println("Échéance actuelle : " + tache.afficherEcheance());
+        System.out.println("Échéance actuelle : " + tache.formaterEcheance());
         System.out.println("\n1. Définir ou modifier l’échéance\n2. Retirer l’échéance\n0. Annuler\n");
         switch (saisir("Votre action : ")) {
             case "1" -> {
@@ -214,7 +214,7 @@ private void gererEcheance() {
                     tache.getId(),
                     tache.getTitre(),
                     tache.getPriorite(),
-                    tache.afficherEcheance(),
+                    tache.formaterEcheance(),
                     tache.getStatut()
             );
         }
