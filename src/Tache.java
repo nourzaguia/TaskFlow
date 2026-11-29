@@ -21,6 +21,10 @@ public class Tache {
         this.terminee = terminee;
     }
 
+        public static Tache creerATFaire(int id, String titre,
+                                    Priorite priorite, LocalDate echeance) {
+        return new Tache(id, titre, priorite, echeance, false);
+    }
     public static LocalDate lireDate(String texte) {
         if (!texte.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
             throw new IllegalArgumentException("« " + texte + " » n’est pas un format de date valide.\n"
