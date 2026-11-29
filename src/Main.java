@@ -34,7 +34,7 @@ afficherMenu();
             while (true) {
                 switch (saisir("Votre choix : ")) {
                     case "1" -> ajouter();
-                    case "2" -> afficher();
+                    case "2" -> afficherTaches();
                     case "3" -> terminer();
                     case "4" -> modifierPriorite();
                     case "5" -> gererEcheance();
@@ -190,7 +190,7 @@ private void gererEcheance() {
         }
     }
     
-    private void afficher() {
+    private void afficherTaches() {
         if (gestion.getTaches().isEmpty()) {
             System.out.println("\nAucune tâche à afficher.");
             return;
