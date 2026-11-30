@@ -107,60 +107,72 @@ private boolean sauvegarder() {
         System.out.println("\nAJOUTER UNE TÂCHE\n");
 
         try {
-            String titre;
-            while (true) {
-                titre = saisirAjout("Titre : ");
-                if (!titre.isBlank()) break;
-                System.out.println("Erreur : le titre est obligatoire.");
-                System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
-            }
-
-            System.out.println("\nPriorité : Basse, Normale ou Élevée");
-            System.out.println("Appuyez sur Entrée pour choisir Normale.");
-
-            Priorite priorite;
-            while (true) {
-                String valeur = saisirAjout("Votre priorité : ");
-                try {
-                    priorite = valeur.isEmpty() ? Priorite.NORMALE : Priorite.lire(valeur);
-                    break;
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Erreur : " + e.getMessage());
-                    System.out.println("Corrigez la saisie ou tapez /annuler.");
-                }
-            }
-
-            System.out.println("\nÉchéance au format AAAA-MM-JJ");
-            System.out.println("Appuyez sur Entrée pour ne pas préciser d’échéance.");
-
-            LocalDate echeance;
-            while (true) {
-                String valeur = saisirAjout("Votre échéance : ");
-                try {
-                    echeance = valeur.isEmpty() ? null : Tache.lireDate(valeur);
-                    break;
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Erreur : " + e.getMessage());
-                    System.out.println("Corrigez la saisie ou tapez /annuler.");
-                }
-            }
+            String titre = saisirTitre();
+            Priorite priorite = saisirPriorite();
+            LocalDate echeance = saisirEcheance();
             
             // La création attend la validation de tous les champs :
             // une annulation ne crée donc aucune tâche.
             Tache tache = gestion.ajouter(titre, priorite, echeance);
-
-            System.out.println("\nTâche ajoutée avec succès.\n");
-            System.out.println("Identifiant : " + tache.getId());
-            System.out.println("Titre       : " + tache.getTitre());
-            System.out.println("Priorité    : " + tache.getPriorite());
-            System.out.println("Échéance    : " + tache.afficherEcheance());
-            System.out.println("Statut      : " + tache.getStatut());
+            afficherTacheAjoutee(tache);
 
         } catch (Annulation e) {
             System.out.println("Ajout annulé. Aucune tâche n’a été ajoutée.");
         } catch (IllegalArgumentException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
+    }
+
+
+    private String saisirTitre() {
+        String titre;
+        while (true) {
+            titre = saisirAjout("Titre : ");
+            if (!titre.isBlank()) break;
+            System.out.println("Erreur : le titre est obligatoire.");
+            System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
+        }
+        return titre;
+    } 
+    
+    private Priorite saisirPriorite() {
+        System.out.println("\nPriorité : Basse, Normale ou Élevée");
+        System.out.println("Appuyez sur Entrée pour choisir Normale.");
+
+        while (true) {
+            String valeur = saisirAjout("Votre priorité : ");
+            try {
+                return valeur.isEmpty() ? Priorite.NORMALE : Priorite.lire(valeur);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : " + e.getMessage());
+                System.out.println("Corrigez la saisie ou tapez /annuler.");
+            }
+        }
+    }  
+
+
+    private LocalDate saisirEcheance() {
+        System.out.println("\nÉchéance au format AAAA-MM-JJ");
+        System.out.println("Appuyez sur Entrée pour ne pas préciser d’échéance.");
+
+        while (true) {
+            String valeur = saisirAjout("Votre échéance : ");
+            try {
+                return valeur.isEmpty() ? null : Tache.lireDate(valeur);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : " + e.getMessage());
+                System.out.println("Corrigez la saisie ou tapez /annuler.");
+            }
+        }
+    }
+
+    private void afficherTacheAjoutee(Tache tache) {
+        System.out.println("\nTâche ajoutée avec succès.\n");
+        System.out.println("Identifiant : " + tache.getId());
+        System.out.println("Titre       : " + tache.getTitre());
+        System.out.println("Priorité    : " + tache.getPriorite());
+        System.out.println("Échéance    : " + tache.afficherEcheance());
+        System.out.println("Statut      : " + tache.getStatut());
     }
 
 private void gererEcheance() {
