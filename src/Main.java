@@ -34,7 +34,7 @@ afficherMenu();
             while (true) {
                 switch (saisir("Votre choix : ")) {
                     case "1" -> ajouter();
-                    case "2" -> afficher();
+                    case "2" -> afficherTaches();
                     case "3" -> terminer();
                     case "4" -> modifierPriorite();
                     case "5" -> gererEcheance();
@@ -171,7 +171,7 @@ private boolean sauvegarder() {
         System.out.println("Identifiant : " + tache.getId());
         System.out.println("Titre       : " + tache.getTitre());
         System.out.println("Priorité    : " + tache.getPriorite());
-        System.out.println("Échéance    : " + tache.afficherEcheance());
+        System.out.println("Échéance    : " + tache.formaterEcheance());
         System.out.println("Statut      : " + tache.getStatut());
     }
 
@@ -179,7 +179,7 @@ private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
         Tache tache = choisirTache();
         if (tache == null) return;
-        System.out.println("Échéance actuelle : " + tache.afficherEcheance());
+        System.out.println("Échéance actuelle : " + tache.formaterEcheance());
         System.out.println("\n1. Définir ou modifier l’échéance\n2. Retirer l’échéance\n0. Annuler\n");
         switch (saisir("Votre action : ")) {
             case "1" -> {
@@ -202,7 +202,7 @@ private void gererEcheance() {
         }
     }
     
-    private void afficher() {
+    private void afficherTaches() {
         if (gestion.getTaches().isEmpty()) {
             System.out.println("\nAucune tâche à afficher.");
             return;
@@ -226,7 +226,7 @@ private void gererEcheance() {
                     tache.getId(),
                     tache.getTitre(),
                     tache.getPriorite(),
-                    tache.afficherEcheance(),
+                    tache.formaterEcheance(),
                     tache.getStatut()
             );
         }
