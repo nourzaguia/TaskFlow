@@ -21,7 +21,7 @@ public class GestionTaches {
         }
 
         // Le compteur distingue les tâches même lorsque leurs titres sont identiques.
-        Tache tache = Tache.creerATFaire((int) prochainId, titre, priorite, echeance);
+        Tache tache = new Tache((int) prochainId, titre, priorite, echeance, false);
         taches.add(tache);
         prochainId++;
         return tache;

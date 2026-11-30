@@ -1,8 +1,8 @@
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Scanner;
 
 
 public class Main {
@@ -171,7 +171,7 @@ private boolean sauvegarder() {
         System.out.println("Identifiant : " + tache.getId());
         System.out.println("Titre       : " + tache.getTitre());
         System.out.println("Priorité    : " + tache.getPriorite());
-        System.out.println("Échéance    : " + tache.formaterEcheance());
+        System.out.println("Échéance : " + tache.afficherEcheance());
         System.out.println("Statut      : " + tache.getStatut());
     }
 
@@ -179,7 +179,7 @@ private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
         Tache tache = choisirTache();
         if (tache == null) return;
-        System.out.println("Échéance actuelle : " + tache.formaterEcheance());
+        System.out.println("Échéance actuelle : " + tache.afficherEcheance());
         System.out.println("\n1. Définir ou modifier l’échéance\n2. Retirer l’échéance\n0. Annuler\n");
         switch (saisir("Votre action : ")) {
             case "1" -> {
@@ -226,7 +226,7 @@ private void gererEcheance() {
                     tache.getId(),
                     tache.getTitre(),
                     tache.getPriorite(),
-                    tache.formaterEcheance(),
+                    tache.afficherEcheance(),
                     tache.getStatut()
             );
         }
@@ -248,7 +248,7 @@ private void gererEcheance() {
         System.out.println("Priorités possibles : Basse, Normale ou Élevée.");
 
         try {
-            Priorite nouvelle = Priorite.lire(saisir("Nouvelle priorité : "));
+            Priorite nouvelle = Priorite.lire(saisir("Nouvelle priorité (Basse, Normale ou Élevée) : ").trim());
             tache.setPriorite(nouvelle);
             System.out.println("La priorité de la tâche " + tache.getId()
                     + " a été modifiée : " + ancienne + " → " + nouvelle + ".");
