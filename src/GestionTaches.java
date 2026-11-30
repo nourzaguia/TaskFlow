@@ -21,8 +21,7 @@ public class GestionTaches {
         }
 
         // Le compteur distingue les tâches même lorsque leurs titres sont identiques.
-        // false attribue le statut À faire à la nouvelle tâche.
-        Tache tache = new Tache((int) prochainId, titre, priorite, echeance, false);
+        Tache tache = Tache.creerATFaire((int) prochainId, titre, priorite, echeance);
         taches.add(tache);
         prochainId++;
         return tache;
