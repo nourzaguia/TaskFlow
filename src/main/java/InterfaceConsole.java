@@ -9,7 +9,8 @@ public class InterfaceConsole {
     private final Scanner clavier = new Scanner(System.in, "UTF-8");
     private GestionTaches gestion;
     private final FichierTaches fichier =
-        new FichierTaches(Path.of("data", "taches.tsv"));
+        new FichierTaches(Path.of(
+                System.getProperty("taskflow.data", Path.of("data", "taches.tsv").toString())));
     
 
     public void executer() {

@@ -48,7 +48,13 @@ Les commandes doivent être lancées depuis la racine du dépôt (là où se tro
 
 ## L’emplacement et le format du fichier de données
 
-Les tâches sont enregistrées dans le fichier `data/taches.tsv`. 
+Par défaut, les tâches sont enregistrées dans `data/taches.tsv`, chemin relatif au dossier courant (le dossier depuis lequel Java est lancé). Pour lancer TaskFlow depuis un autre dossier, indiquez le chemin du fichier avec la propriété `taskflow.data`, par exemple :
+
+```sh
+java -Dtaskflow.data="C:/chemin/vers/TaskFlow/data/taches.tsv" -cp target/classes Main
+```
+
+La même propriété s'applique à un JAR exécutable en la plaçant avant `-jar`. Sans cette propriété, un lancement depuis un autre dossier utilise ou crée `data/taches.tsv` dans ce dossier. Le format TSV reste compatible avec les fichiers de la version 1.0.0.
 
 Chaque ligne représente une tâche et contient cinq champs séparés par des tabulations :
 1. Identifiant.
