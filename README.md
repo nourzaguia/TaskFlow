@@ -22,12 +22,14 @@
 
 ## La version du JDK et les prérequis
 - JDK 26
+- Apache Maven 3.9 ou plus récent
 
 ## Les commandes pour compiler et exécuter l'application
 
-Compilation : javac -encoding UTF-8 -d out src/*.java
+Les commandes doivent être lancées depuis la racine du dépôt (là où se trouve `pom.xml`).
 
-Exécution : java -Dfile.encoding=UTF-8 -cp out Main
+- Compilation : `mvn compile`
+- Exécution : `java -Dstdout.encoding=UTF-8 -cp target/classes Main`
 
 ## Un exemple d'utilisation
 
