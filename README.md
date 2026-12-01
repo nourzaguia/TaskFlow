@@ -21,15 +21,36 @@
 
 
 ## La version du JDK et les prérequis
-- JDK 26
-- Apache Maven 3.9 ou plus récent
 
-## Les commandes pour compiler et exécuter l'application
+- JDK 26.
+- Une connexion Internet lors de la première utilisation de Maven Wrapper.
+- Aucune installation manuelle de Maven n'est nécessaire.
+
+Maven Wrapper utilise automatiquement la version 3.10.2 de Maven définie dans le fichier `.mvn/wrapper/maven-wrapper.properties`.
+
+## Construire et lancer
 
 Les commandes doivent être lancées depuis la racine du dépôt (là où se trouve `pom.xml`).
 
-- Compilation : `mvn compile`
-- Exécution : `java -Dstdout.encoding=UTF-8 -cp target/classes Main`
+### Construction sous Linux et macOS
+
+```bash
+./mvnw clean package
+```
+
+### Construction sous Windows (PowerShell)
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+### Exécution de l'application
+
+```bash
+java -Dstdout.encoding=UTF-8 -cp target/classes Main
+```
+
+Le fichier JAR généré se trouve dans le dossier `target/`.
 
 ## Un exemple d'utilisation
 
