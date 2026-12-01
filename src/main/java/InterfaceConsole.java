@@ -2,10 +2,15 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 public class InterfaceConsole {
+    private static final Logger LOG = LoggerFactory.getLogger(InterfaceConsole.class);
+
     private final Scanner clavier = new Scanner(System.in, "UTF-8");
     private GestionTaches gestion;
     private final FichierTaches fichier =
@@ -18,6 +23,7 @@ public class InterfaceConsole {
 
 try {
     gestion = new GestionTaches(fichier.charger());
+    LOG.info("Nombre de tâches chargées : {}", gestion.getTaches().size());
     System.out.println("Tâches sauvegardées rechargées : "
             + gestion.getTaches().size());
 } catch (IOException | SecurityException e) {
@@ -63,6 +69,10 @@ private boolean sauvegarder() {
 
     try {
         fichier.sauvegarder(gestion.getTaches());
+        List<Integer> ids = gestion.getTaches().stream()
+                .map(Tache::getId)
+                .toList();
+        LOG.info("Sauvegarde réussie; identifiants des tâches : {}", ids);
         System.out.println("Sauvegarde réussie.");
         return true;
     } catch (IOException | SecurityException e) {
