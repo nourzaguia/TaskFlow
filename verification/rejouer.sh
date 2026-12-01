@@ -5,7 +5,7 @@
 #   ./verification/rejouer.sh               compare chaque scénario à sa référence
 #   ./verification/rejouer.sh --references  produit les références (seulement avec le code v1.0.0)
 
-javac -encoding UTF-8 -d out src/*.java || exit 1
+javac -encoding UTF-8 -d out src/main/java/*.java || exit 1
 
 for scenario in verification/scenarios/*.txt; do
     nom=$(basename "$scenario")
