@@ -6,13 +6,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class FichierTaches {
 
     private static final String SEPARATEUR = "\t";
+
+    private static final int NOMBRE_CHAMPS = 5;
+    private static final int INDEX_ID = 0;
+    private static final int INDEX_TITRE = 1;
+    private static final int INDEX_PRIORITE = 2;
+    private static final int INDEX_ECHEANCE = 3;
+    private static final int INDEX_STATUT = 4;
 
     public static class FormatInvalideException extends IOException {
         public FormatInvalideException(String message) {
@@ -81,24 +88,24 @@ public class FichierTaches {
 
         String[] champs = ligne.split(SEPARATEUR, -1);
 
-        if (champs.length != 5) {
+        if (champs.length != NOMBRE_CHAMPS) {
             throw new FormatInvalideException("Nombre de champs invalide.");
         }
 
         try {
-            int id = Integer.parseInt(champs[0]);
-            String titre = champs[1];
-            Priorite priorite = Priorite.lire(champs[2]);
+            int id = Integer.parseInt(champs[INDEX_ID]);
+            String titre = champs[INDEX_TITRE];
+            Priorite priorite = Priorite.lire(champs[INDEX_PRIORITE]);
 
-            LocalDate echeance = champs[3].isEmpty()
+            LocalDate echeance = champs[INDEX_ECHEANCE].isEmpty()
                     ? null
-                    : Tache.lireDate(champs[3]);
+                    : Tache.lireDate(champs[INDEX_ECHEANCE]);
 
-            if (!champs[4].equals("true") && !champs[4].equals("false")) {
+            if (!champs[INDEX_STATUT].equals("true") && !champs[INDEX_STATUT].equals("false")) {
                 throw new IllegalArgumentException("Statut invalide.");
             }
 
-            boolean terminee = Boolean.parseBoolean(champs[4]);
+            boolean terminee = Boolean.parseBoolean(champs[INDEX_STATUT]);
 
             if (!ids.add(id)) {
                 throw new IllegalArgumentException("Identifiant en double.");
