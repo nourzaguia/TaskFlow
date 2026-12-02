@@ -1,0 +1,32 @@
+TASKFLOW — Gestion des tâches
+
+Tâches sauvegardées rechargées : 3
+1. Ajouter une tâche
+2. Afficher les tâches
+3. Marquer une tâche comme terminée
+4. Modifier la priorité d’une tâche
+5. Gérer l’échéance d’une tâche
+6. Sauvegarder les données
+7. Exporter les tâches vers Excel
+0. Quitter
+
+
+Votre choix : 
+EXPORTER LES TÂCHES VERS EXCEL
+
+Appuyez sur Entrée pour utiliser le nom taches.xlsx.
+Nom du fichier : Export réussi : 3 tâche(s) dans taches.xlsx.
+
+Votre choix : 
+EXPORTER LES TÂCHES VERS EXCEL
+
+Appuyez sur Entrée pour utiliser le nom taches.xlsx.
+Nom du fichier : Export réussi : 3 tâche(s) dans rapport.xlsx.
+
+Votre choix : 
+SAUVEGARDE DES DONNÉES
+
+Sauvegarde réussie.
+
+Fermeture de TaskFlow.
+Au revoir !

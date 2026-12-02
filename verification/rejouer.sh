@@ -36,7 +36,7 @@ for scenario in "$racine"/verification/scenarios/*.txt; do
     mkdir -p "$dossier/data"
 
     case "$nom" in
-        03-*|04-*|05-*|06-*|07-*)
+        03-*|04-*|05-*|06-*|07-*|10-*)
             cp "$racine/verification/donnees/taches-v1.tsv" "$dossier/data/taches.tsv"
             ;;
         08-*)
