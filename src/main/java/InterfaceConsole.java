@@ -28,6 +28,7 @@ try {
     System.out.println("Tâches sauvegardées rechargées : "
             + gestion.getTaches().size());
 } catch (IOException | SecurityException e) {
+    LOG.error("Impossible de charger les données.", e);
     System.out.println("Erreur : le fichier de données est illisible ou mal formé.");
     System.out.println("Démarrage interrompu. Le fichier n'a pas été modifié.");
     return;
@@ -51,8 +52,10 @@ afficherMenu();
     }
     System.out.println("La fermeture est annulée. Vous pouvez réessayer.");
 }
-                    default -> System.out.println("Erreur : choisissez une option de 0 à 6.");
-                }
+                     default -> {
+                               LOG.warn("Saisie refusée : option du menu invalide.");
+                                System.out.println("Erreur : choisissez une option de 0 à 6.");
+               }                }
                 System.out.println();
             }
         } catch (FinSaisie e) {
@@ -77,6 +80,7 @@ private boolean sauvegarder() {
         System.out.println("Sauvegarde réussie.");
         return true;
     } catch (IOException | SecurityException e) {
+        LOG.error("Impossible de sauvegarder les données.", e);
         System.out.println("Erreur : impossible de sauvegarder les données.");
         return false;
     }
@@ -128,6 +132,7 @@ private boolean sauvegarder() {
         } catch (Annulation e) {
             System.out.println("Ajout annulé. Aucune tâche n’a été ajoutée.");
         } catch (IllegalArgumentException e) {
+            LOG.warn("Ajout refusé : données de tâche invalides.");
             System.out.println("Erreur : " + e.getMessage());
         }
     }
@@ -138,6 +143,7 @@ private boolean sauvegarder() {
         while (true) {
             titre = saisirAjout("Titre : ");
             if (!titre.isBlank()) break;
+            LOG.warn("Saisie refusée : le titre est obligatoire.");
             System.out.println("Erreur : le titre est obligatoire.");
             System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
         }
@@ -153,6 +159,7 @@ private boolean sauvegarder() {
             try {
                 return valeur.isEmpty() ? Priorite.NORMALE : Priorite.lire(valeur);
             } catch (IllegalArgumentException e) {
+                LOG.warn("Saisie refusée : priorité invalide lors de l’ajout d’une tâche.");
                 System.out.println("Erreur : " + e.getMessage());
                 System.out.println("Corrigez la saisie ou tapez /annuler.");
             }
@@ -169,6 +176,7 @@ private boolean sauvegarder() {
             try {
                 return valeur.isEmpty() ? null : Tache.lireDate(valeur);
             } catch (IllegalArgumentException e) {
+                LOG.warn("Saisie refusée : échéance invalide lors de l’ajout d’une tâche.");
                 System.out.println("Erreur : " + e.getMessage());
                 System.out.println("Corrigez la saisie ou tapez /annuler.");
             }
@@ -198,6 +206,7 @@ private void gererEcheance() {
                     System.out.println("\nL’échéance de la tâche " + tache.getId()
                             + " est maintenant : " + date + ".");
                 } catch (IllegalArgumentException e) {
+                    LOG.warn("Saisie refusée : nouvelle échéance invalide.");
                     System.out.println("\nErreur : " + e.getMessage());
                     System.out.println("L’échéance actuelle est conservée.");
                 }
@@ -207,10 +216,12 @@ private void gererEcheance() {
                 System.out.println("\nL’échéance de la tâche " + tache.getId() + " a été retirée.");
             }
             case "0" -> System.out.println("Modification annulée.");
-            default -> System.out.println("Erreur : action invalide. L’échéance actuelle est conservée.");
-        }
+            default -> {
+             LOG.warn("Saisie refusée : action de gestion de l’échéance invalide.");
+              System.out.println("Erreur : action invalide. L’échéance actuelle est conservée.");
+             }
     }
-    
+}
     private void afficherTaches() {
         if (gestion.getTaches().isEmpty()) {
             System.out.println("\nAucune tâche à afficher.");
@@ -262,6 +273,7 @@ private void gererEcheance() {
             System.out.println("La priorité de la tâche " + tache.getId()
                     + " a été modifiée : " + ancienne + " → " + nouvelle + ".");
         } catch (IllegalArgumentException e) {
+            LOG.warn("Saisie refusée : nouvelle priorité invalide.");
             System.out.println("Erreur : " + e.getMessage());
             System.out.println("La priorité actuelle est conservée.");
         }
@@ -277,9 +289,11 @@ private void gererEcheance() {
             Tache tache = gestion.trouver(id);
             if (tache == null) {
                 System.out.println("Erreur : identifiant inexistant.");
+                LOG.warn("Identifiant de tâche inconnu : {}", id);
             }
             return tache;
         } catch (NumberFormatException e) {
+            LOG.warn("Saisie refusée : l’identifiant de tâche doit être un entier positif.");
             System.out.println("Erreur : l'identifiant doit être un entier positif.");
             return null;
         }
@@ -305,12 +319,12 @@ private void gererEcheance() {
             return;
         }
 
-        if (tache.estTerminee()) {
-            System.out.println("Cette tâche est déjà terminée.");
-            return;
-        }
-
-        tache.terminer();
+                    if (tache.estTerminee()) {
+                LOG.warn("Action refusée : la tâche {} est déjà terminée.", tache.getId());
+                 System.out.println("Cette tâche est déjà terminée.");
+                  return;
+}
+      tache.terminer();
 
         System.out.println("La tâche « " + tache.getTitre()
                 + " » est maintenant terminée.");

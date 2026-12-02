@@ -114,7 +114,7 @@ public class FichierTaches {
             return new Tache(id, titre, priorite, echeance, terminee);
 
         } catch (IllegalArgumentException e) {
-            throw new FormatInvalideException("Données de tâche invalides.", e);
+            throw new FormatInvalideException("Données de tâche invalides.");
         }
     }
 }
