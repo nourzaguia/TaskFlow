@@ -1,36 +1,63 @@
 #!/usr/bin/env bash
-# Rejoue tous les scénarios et compare la sortie à la référence de la version v1.0.0.
-#
-# Depuis la racine du dépôt :
-#   ./verification/rejouer.sh               compare chaque scénario à sa référence
-#   ./verification/rejouer.sh --references  produit les références (seulement avec le code v1.0.0)
+set -euo pipefail
 
-javac -encoding UTF-8 -d out src/main/java/*.java || exit 1
+# Rejoue les scénarios et compare leurs sorties à celles de la version v1.0.0.
+# L'option --references est réservée à la génération des références avec le code v1.0.0.
 
-for scenario in verification/scenarios/*.txt; do
-    nom=$(basename "$scenario")
+racine=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$racine"
 
-    # État de données connu : fichier absent, ou copie d'un fichier de verification/donnees/.
-    rm -f data/taches.tsv
+# Maven compile les sources et copie logback.xml dans target/classes.
+./mvnw -q compile dependency:build-classpath \
+    -DincludeScope=runtime \
+    -Dmdep.outputFile=target/verification-classpath.txt
+
+classes="$racine/target/classes"
+separateur=":"
+
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        classes=$(cygpath -am "$classes")
+        separateur=";"
+        ;;
+esac
+
+dependances=$(tr -d '\r\n' < target/verification-classpath.txt)
+classpath="${classes}${separateur}${dependances}"
+
+# Chaque scénario travaille sur ses propres données, dans un dossier temporaire.
+temporaire=$(mktemp -d)
+trap 'rm -rf -- "$temporaire"' EXIT
+resultat=0
+
+for scenario in "$racine"/verification/scenarios/*.txt; do
+    nom=${scenario##*/}
+    dossier="$temporaire/${nom%.txt}"
+    mkdir -p "$dossier/data"
+
     case "$nom" in
         03-*|04-*|05-*|06-*|07-*)
-            mkdir -p data
-            cp verification/donnees/taches-v1.tsv data/taches.tsv ;;
+            cp "$racine/verification/donnees/taches-v1.tsv" "$dossier/data/taches.tsv"
+            ;;
         08-*)
-            mkdir -p data
-            cp verification/donnees/taches-mal-forme.tsv data/taches.tsv ;;
+            cp "$racine/verification/donnees/taches-mal-forme.tsv" "$dossier/data/taches.tsv"
+            ;;
     esac
 
-    java -Dstdout.encoding=UTF-8 -cp out Main < "$scenario" > sortie.txt
+    echo "=== $nom"
+    if ! (cd "$dossier" && java -Dstdout.encoding=UTF-8 -cp "$classpath" Main) \
+        < "$scenario" > "$dossier/sortie.txt"; then
+        echo "Échec de l'exécution du scénario $nom." >&2
+        resultat=1
+        continue
+    fi
 
-    if [ "$1" = "--references" ]; then
-        cp sortie.txt "verification/references/$nom"
-        echo "Référence produite : $nom"
-    else
-        echo "=== $nom"
-        diff "verification/references/$nom" sortie.txt
+    reference="$racine/verification/references/$nom"
+    if [[ "${1:-}" == "--references" ]]; then
+        cp "$dossier/sortie.txt" "$reference"
+    elif ! diff --strip-trailing-cr "$reference" "$dossier/sortie.txt"; then
+        resultat=1
     fi
 done
 
-# Ménage : fichiers produits par le script.
-rm -rf out sortie.txt data/taches.tsv
+exit "$resultat"
