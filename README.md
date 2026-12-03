@@ -127,3 +127,5 @@ Le classeur contient une feuille `Tâches` : une ligne d’en-tête, puis une li
 | Statut | `À faire` ou `Terminée`. |
 
 Chaque export réussi est consigné dans `logs/taskflow.log`, avec le nombre de tâches exportées et le nom du fichier.
+
+Si la liste des tâches est vide, l’option 7 affiche « Aucune tâche à exporter. » et revient à l’invite du menu. Aucun nom de fichier n’est demandé et aucun classeur Excel n’est créé.
