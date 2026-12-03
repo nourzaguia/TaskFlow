@@ -35,7 +35,12 @@ La portée compile signifie que les dépendances sont disponibles lors de la com
 
 ## Taille du JAR
 
-Le JAR généré possède une taille d'environ 20 Ko. Les bibliothèques externes ne semblent pas être intégrées directement dans ce JAR. Leur présence augmente cependant la taille totale nécessaire à l'exécution de l'application.
+Maven produit deux fichiers JAR pendant la phase `package` :
+
+- `target/taskflow-<version>.jar` : le JAR standard, d'environ 20 557 octets (20,56 Ko).
+- `target/taskflow-<version>-jar-with-dependencies.jar` : le JAR exécutable avec les dépendances intégrées, d'environ 20 935 306 octets (20,94 Mo).
+
+Ces tailles ont été mesurées avec la version `1.1.0-SNAPSHOT` et peuvent varier selon les versions des dépendances. Le JAR standard n'intègre pas les bibliothèques externes; le JAR `jar-with-dependencies` les inclut.
 
 ## Présence de slf4j-api
 
@@ -64,3 +69,9 @@ Les dépendances directes utilisent les versions fixes suivantes :
 - log4j-to-slf4j 2.26.1 : redirection des journaux Log4j, avec une version identique à celle de log4j-api.
 
 Ces trois versions ne comportent aucun suffixe SNAPSHOT, alpha, beta ou RC.
+
+## Références de versions au démarrage du projet
+
+En prenant le 29 novembre 2026, date de création de l'issue C3, comme date de référence, les versions stables retenues étaient : Logback 1.6.8 (19 novembre 2026), Apache POI 6.0.0 (22 octobre 2026) et Log4j 2.26.1 (29 juin 2026). La branche 2.26.x était la ligne la plus récente de Log4j; la ligne LTS 2.25.x avait aussi la version 2.25.6 depuis le 26 novembre 2026. La version 2.26.1 est retenue ici pour rester alignée sur `log4j-api` apporté par POI.
+
+Sources officielles : [annonces Logback](https://logback.qos.ch/news.html), [historique Apache POI](https://poi.apache.org/changes.html), [versions et notes Log4j](https://logging.apache.org/log4j/2.x/download.html).
