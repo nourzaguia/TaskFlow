@@ -47,15 +47,15 @@ Les commandes doivent être lancées depuis la racine du dépôt (là où se tro
 
 ### Exécution de l'application
 
-Après la construction, Maven génère deux fichiers JAR dans le dossier `target/` :
+Après la construction, Maven génère deux fichiers JAR dans le dossier `target/`. Leur nom reprend la version déclarée dans `pom.xml` :
 
-- `taskflow-1.1.0-SNAPSHOT.jar` : JAR standard.
-- `taskflow-1.1.0-SNAPSHOT-jar-with-dependencies.jar` : JAR exécutable contenant les dépendances.
+- `taskflow-<version>.jar` : JAR standard.
+- `taskflow-<version>-jar-with-dependencies.jar` : JAR exécutable contenant les dépendances.
 
 Pour lancer TaskFlow depuis la racine du dépôt :
 
 ```bash
-java -jar target/taskflow-1.1.0-SNAPSHOT-jar-with-dependencies.jar
+java -jar target/*-jar-with-dependencies.jar
 ```
 
 Si les caractères spéciaux s'affichent incorrectement sous Windows (PowerShell), utiliser les commandes suivantes :
@@ -63,7 +63,8 @@ Si les caractères spéciaux s'affichent incorrectement sous Windows (PowerShell
 ```powershell
 chcp 65001
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-java "-Dstdout.encoding=UTF-8" -jar target/taskflow-1.1.0-SNAPSHOT-jar-with-dependencies.jar
+$jar = Get-ChildItem target/*-jar-with-dependencies.jar | Select-Object -First 1
+java "-Dstdout.encoding=UTF-8" -jar $jar.FullName
 ```
 
 Le JAR exécutable est généré automatiquement pendant la phase `package` grâce au plugin `maven-assembly-plugin`, avec `Main` comme classe principale.
