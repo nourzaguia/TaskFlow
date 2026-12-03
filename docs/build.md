@@ -70,8 +70,8 @@ Les dépendances directes utilisent les versions fixes suivantes :
 
 Ces trois versions ne comportent aucun suffixe SNAPSHOT, alpha, beta ou RC.
 
-## Références de versions au démarrage du projet
+## Versions publiées à la date de référence
 
-En prenant le 29 novembre 2026, date de création de l'issue C3, comme date de référence, les versions stables retenues étaient : Logback 1.6.8 (19 novembre 2026), Apache POI 6.0.0 (22 octobre 2026) et Log4j 2.26.1 (29 juin 2026). La branche 2.26.x était la ligne la plus récente de Log4j; la ligne LTS 2.25.x avait aussi la version 2.25.6 depuis le 26 novembre 2026. La version 2.26.1 est retenue ici pour rester alignée sur `log4j-api` apporté par POI.
+Le dépôt ne précise pas la date de début du mini-projet. Pour rendre la comparaison vérifiable, la date de référence utilisée ici est le 29 novembre 2026, date de création de l'issue C3. À cette date, les versions stables publiées étaient Logback 1.6.8 (19 novembre 2026), Apache POI 6.0.0 (22 octobre 2026) et Log4j 2.26.1 (29 juin 2026). La branche 2.26.x était la ligne la plus récente de Log4j; la ligne LTS 2.25.x avait aussi la version 2.25.6 depuis le 26 novembre 2026. La version 2.26.1 est retenue ici pour rester alignée sur `log4j-api` apporté par POI. Si la date officielle de début est différente, il faudra recalculer cette comparaison pour cette date.
 
-Sources officielles : [annonces Logback](https://logback.qos.ch/news.html), [historique Apache POI](https://poi.apache.org/changes.html), [versions et notes Log4j](https://logging.apache.org/log4j/2.x/download.html).
+Sources officielles : [annonces Logback](https://logback.qos.ch/news.html), [historique Apache POI](https://poi.apache.org/changes.html), [versions Log4j](https://logging.apache.org/log4j/2.x/download.html) et [notes de version Log4j](https://logging.apache.org/log4j/2.x/release-notes.html).

@@ -93,6 +93,12 @@ public class InterfaceConsole {
 
     private void exporter() {
         System.out.println("\nEXPORTER LES TÂCHES VERS EXCEL\n");
+
+        if (gestion.getTaches().isEmpty()) {
+            System.out.println("Aucune tâche à exporter.");
+            return;
+        }
+
         System.out.println("Appuyez sur Entrée pour utiliser le nom " + FICHIER_EXPORT_PAR_DEFAUT + ".");
 
         String nom = saisir("Nom du fichier : ");
@@ -109,8 +115,9 @@ public class InterfaceConsole {
             LOG.info("Export Excel réussi : {} tâche(s) dans {}", nombre, chemin.getFileName());
             System.out.println("Export réussi : " + nombre + " tâche(s) dans " + chemin + ".");
         } catch (IOException | InvalidPathException | SecurityException e) {
-            // Message et journalisation détaillés : US14 (#52).
-            System.out.println("Erreur : impossible d'exporter les tâches.");
+            LOG.error("Échec de l’export Excel.", e);
+            System.out.println("Erreur : impossible d’exporter les tâches. "
+                    + "Vérifiez que le chemin est valide, que le dossier existe et que le fichier est fermé dans Excel.");
         }
     }
 
