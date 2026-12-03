@@ -17,6 +17,7 @@
 | 4 | Modifier la priorité | Attribuer la priorité Basse, Normale ou Élevée à une tâche. |
 | 5 | Gérer l’échéance | Définir, modifier ou retirer l’échéance d’une tâche. |
 | 6 | Sauvegarder | Enregistrer toutes les tâches dans le fichier de données. |
+| 7 | Exporter vers Excel | Exporter toutes les tâches dans un classeur Excel (`.xlsx`). |
 | 0 | Quitter | Fermer l’application sans sauvegarde automatique. |
 
 
@@ -84,7 +85,13 @@ Le JAR exécutable est généré automatiquement pendant la phase `package` grâ
 
 ## L’emplacement et le format du fichier de données
 
-Les tâches sont enregistrées dans le fichier `data/taches.tsv`. 
+Par défaut, les tâches sont enregistrées dans `data/taches.tsv`, chemin relatif au dossier courant (le dossier depuis lequel Java est lancé). Pour lancer TaskFlow depuis un autre dossier, indiquez le chemin du fichier avec la propriété `taskflow.data`, par exemple :
+
+```sh
+java -Dtaskflow.data="C:/chemin/vers/TaskFlow/data/taches.tsv" -cp target/classes Main
+```
+
+La même propriété s'applique à un JAR exécutable en la plaçant avant `-jar`. Sans cette propriété, un lancement depuis un autre dossier utilise ou crée `data/taches.tsv` dans ce dossier. Le format TSV reste compatible avec les fichiers de la version 1.0.0.
 
 Chaque ligne représente une tâche et contient cinq champs séparés par des tabulations :
 1. Identifiant.
@@ -100,9 +107,22 @@ Chaque ligne représente une tâche et contient cinq champs séparés par des ta
 3. Au démarrage, l’application recharge automatiquement les tâches depuis `data/taches.tsv`.
 4. Si le fichier n’existe pas, l’application démarre avec une liste vide. Si le fichier est illisible ou mal formé, elle affiche un message d’erreur et interrompt son démarrage.
 
+## L’export vers Excel
 
+L’option `7` du menu exporte toutes les tâches dans un classeur Excel (`.xlsx`), qui peut être ouvert dans Excel ou LibreOffice.
 
+1. Choisir `7` dans le menu.
+2. Saisir le nom du fichier, ou appuyer sur Entrée pour utiliser le nom par défaut `taches.xlsx`. L’extension `.xlsx` est ajoutée si elle est absente : `rapport` devient `rapport.xlsx`.
+3. Le classeur est créé dans le dossier courant (le dossier depuis lequel Java est lancé). Un fichier existant du même nom est remplacé.
 
+Le classeur contient une feuille `Tâches` : une ligne d’en-tête, puis une ligne par tâche, avec une colonne par information.
 
+| Colonne | Contenu |
+| --- | --- |
+| Identifiant | Identifiant numérique de la tâche. |
+| Titre | Titre de la tâche. |
+| Priorité | `Basse`, `Normale` ou `Élevée`. |
+| Échéance | Date au format `AAAA-MM-JJ`, ou cellule vide si la tâche n’a pas d’échéance. |
+| Statut | `À faire` ou `Terminée`. |
 
-
+Chaque export réussi est consigné dans `logs/taskflow.log`, avec le nombre de tâches exportées et le nom du fichier.

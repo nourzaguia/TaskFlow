@@ -1,32 +1,44 @@
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class InterfaceConsole {
+    private static final Logger LOG = LoggerFactory.getLogger(InterfaceConsole.class);
+
+    private static final String FICHIER_EXPORT_PAR_DEFAUT = "taches.xlsx";
+    private static final String EXTENSION_EXCEL = ".xlsx";
+
     private final Scanner clavier = new Scanner(System.in, "UTF-8");
     private GestionTaches gestion;
     private final FichierTaches fichier =
-        new FichierTaches(Path.of("data", "taches.tsv"));
-    
+            new FichierTaches(Path.of(
+                    System.getProperty("taskflow.data", Path.of("data", "taches.tsv").toString())));
+    private final ExportExcel export = new ExportExcel();
 
     public void executer() {
         System.out.println("TASKFLOW — Gestion des tâches\n");
         gestion = new GestionTaches(new ArrayList<>());
 
-try {
-    gestion = new GestionTaches(fichier.charger());
-    System.out.println("Tâches sauvegardées rechargées : "
-            + gestion.getTaches().size());
-} catch (IOException | SecurityException e) {
-    System.out.println("Erreur : le fichier de données est illisible ou mal formé.");
-    System.out.println("Démarrage interrompu. Le fichier n'a pas été modifié.");
-    return;
-}
+        try {
+            gestion = new GestionTaches(fichier.charger());
+            LOG.info("Nombre de tâches chargées : {}", gestion.getTaches().size());
+            System.out.println("Tâches sauvegardées rechargées : "
+                    + gestion.getTaches().size());
+        } catch (IOException | SecurityException e) {
+            LOG.error("Impossible de charger les données.", e);
+            System.out.println("Erreur : le fichier de données est illisible ou mal formé.");
+            System.out.println("Démarrage interrompu. Le fichier n'a pas été modifié.");
+            return;
+        }
 
-afficherMenu();
+        afficherMenu();
 
         try {
             while (true) {
@@ -37,40 +49,70 @@ afficherMenu();
                     case "4" -> modifierPriorite();
                     case "5" -> gererEcheance();
                     case "6" -> sauvegarder();
+                    case "7" -> exporter();
                     case "0" -> {
-    if (sauvegarder()) {
-        quitter();
-        return;
-    }
-    System.out.println("La fermeture est annulée. Vous pouvez réessayer.");
-}
-                    default -> System.out.println("Erreur : choisissez une option de 0 à 6.");
+                        if (sauvegarder()) {
+                            quitter();
+                            return;
+                        }
+                        System.out.println("La fermeture est annulée. Vous pouvez réessayer.");
+                    }
+                    default -> {
+                        LOG.warn("Saisie refusée : option du menu invalide.");
+                        System.out.println("Erreur : choisissez une option de 0 à 7.");
+                    }
                 }
                 System.out.println();
             }
         } catch (FinSaisie e) {
-    if (sauvegarder()) {
-        quitter();
-    } else {
-        System.out.println("Les données n'ont pas été sauvegardées.");
+            if (sauvegarder()) {
+                quitter();
+            } else {
+                System.out.println("Les données n'ont pas été sauvegardées.");
+            }
+        }
     }
-}
+
+    private boolean sauvegarder() {
+        System.out.println("\nSAUVEGARDE DES DONNÉES\n");
+
+        try {
+            fichier.sauvegarder(gestion.getTaches());
+            List<Integer> ids = gestion.getTaches().stream()
+                    .map(Tache::getId)
+                    .toList();
+            LOG.info("Sauvegarde réussie; identifiants des tâches : {}", ids);
+            System.out.println("Sauvegarde réussie.");
+            return true;
+        } catch (IOException | SecurityException e) {
+            LOG.error("Impossible de sauvegarder les données.", e);
+            System.out.println("Erreur : impossible de sauvegarder les données.");
+            return false;
+        }
     }
 
+    private void exporter() {
+        System.out.println("\nEXPORTER LES TÂCHES VERS EXCEL\n");
+        System.out.println("Appuyez sur Entrée pour utiliser le nom " + FICHIER_EXPORT_PAR_DEFAUT + ".");
 
-private boolean sauvegarder() {
-    System.out.println("\nSAUVEGARDE DES DONNÉES\n");
+        String nom = saisir("Nom du fichier : ");
+        if (nom.isEmpty()) {
+            nom = FICHIER_EXPORT_PAR_DEFAUT;
+        } else if (!nom.toLowerCase(Locale.ROOT).endsWith(EXTENSION_EXCEL)) {
+            nom = nom + EXTENSION_EXCEL;
+        }
 
-    try {
-        fichier.sauvegarder(gestion.getTaches());
-        System.out.println("Sauvegarde réussie.");
-        return true;
-    } catch (IOException | SecurityException e) {
-        System.out.println("Erreur : impossible de sauvegarder les données.");
-        return false;
+        try {
+            Path chemin = Path.of(nom);
+            export.exporter(gestion.getTaches(), chemin);
+            int nombre = gestion.getTaches().size();
+            LOG.info("Export Excel réussi : {} tâche(s) dans {}", nombre, chemin.getFileName());
+            System.out.println("Export réussi : " + nombre + " tâche(s) dans " + chemin + ".");
+        } catch (IOException | InvalidPathException | SecurityException e) {
+            // Message et journalisation détaillés : US14 (#52).
+            System.out.println("Erreur : impossible d'exporter les tâches.");
+        }
     }
-}
-
 
     private void afficherMenu() {
         System.out.println("""
@@ -80,6 +122,7 @@ private boolean sauvegarder() {
                 4. Modifier la priorité d’une tâche
                 5. Gérer l’échéance d’une tâche
                 6. Sauvegarder les données
+                7. Exporter les tâches vers Excel
                 0. Quitter
 
                 """);
@@ -108,7 +151,7 @@ private boolean sauvegarder() {
             String titre = saisirTitre();
             Priorite priorite = saisirPriorite();
             LocalDate echeance = saisirEcheance();
-            
+
             // La création attend la validation de tous les champs :
             // une annulation ne crée donc aucune tâche.
             Tache tache = gestion.ajouter(titre, priorite, echeance);
@@ -117,22 +160,25 @@ private boolean sauvegarder() {
         } catch (Annulation e) {
             System.out.println("Ajout annulé. Aucune tâche n’a été ajoutée.");
         } catch (IllegalArgumentException e) {
+            LOG.warn("Ajout refusé : données de tâche invalides.");
             System.out.println("Erreur : " + e.getMessage());
         }
     }
-
 
     private String saisirTitre() {
         String titre;
         while (true) {
             titre = saisirAjout("Titre : ");
-            if (!titre.isBlank()) break;
+            if (!titre.isBlank()) {
+                break;
+            }
+            LOG.warn("Saisie refusée : le titre est obligatoire.");
             System.out.println("Erreur : le titre est obligatoire.");
             System.out.println("Veuillez saisir un titre ou annuler l’ajout avec /annuler.");
         }
         return titre;
-    } 
-    
+    }
+
     private Priorite saisirPriorite() {
         System.out.println("\nPriorité : Basse, Normale ou Élevée");
         System.out.println("Appuyez sur Entrée pour choisir Normale.");
@@ -142,12 +188,12 @@ private boolean sauvegarder() {
             try {
                 return valeur.isEmpty() ? Priorite.NORMALE : Priorite.lire(valeur);
             } catch (IllegalArgumentException e) {
+                LOG.warn("Saisie refusée : priorité invalide lors de l’ajout d’une tâche.");
                 System.out.println("Erreur : " + e.getMessage());
                 System.out.println("Corrigez la saisie ou tapez /annuler.");
             }
         }
-    }  
-
+    }
 
     private LocalDate saisirEcheance() {
         System.out.println("\nÉchéance au format AAAA-MM-JJ");
@@ -158,6 +204,7 @@ private boolean sauvegarder() {
             try {
                 return valeur.isEmpty() ? null : Tache.lireDate(valeur);
             } catch (IllegalArgumentException e) {
+                LOG.warn("Saisie refusée : échéance invalide lors de l’ajout d’une tâche.");
                 System.out.println("Erreur : " + e.getMessage());
                 System.out.println("Corrigez la saisie ou tapez /annuler.");
             }
@@ -173,10 +220,12 @@ private boolean sauvegarder() {
         System.out.println("Statut      : " + tache.getStatut());
     }
 
-private void gererEcheance() {
+    private void gererEcheance() {
         System.out.println("\nGÉRER L’ÉCHÉANCE\n");
         Tache tache = choisirTache();
-        if (tache == null) return;
+        if (tache == null) {
+            return;
+        }
         System.out.println("Échéance actuelle : " + tache.formaterEcheance());
         System.out.println("\n1. Définir ou modifier l’échéance\n2. Retirer l’échéance\n0. Annuler\n");
         switch (saisir("Votre action : ")) {
@@ -187,19 +236,23 @@ private void gererEcheance() {
                     System.out.println("\nL’échéance de la tâche " + tache.getId()
                             + " est maintenant : " + date + ".");
                 } catch (IllegalArgumentException e) {
+                    LOG.warn("Saisie refusée : nouvelle échéance invalide.");
                     System.out.println("\nErreur : " + e.getMessage());
                     System.out.println("L’échéance actuelle est conservée.");
                 }
             }
-                        case "2" -> {
+            case "2" -> {
                 tache.setEcheance(null);
                 System.out.println("\nL’échéance de la tâche " + tache.getId() + " a été retirée.");
             }
             case "0" -> System.out.println("Modification annulée.");
-            default -> System.out.println("Erreur : action invalide. L’échéance actuelle est conservée.");
+            default -> {
+                LOG.warn("Saisie refusée : action de gestion de l’échéance invalide.");
+                System.out.println("Erreur : action invalide. L’échéance actuelle est conservée.");
+            }
         }
     }
-    
+
     private void afficherTaches() {
         if (gestion.getTaches().isEmpty()) {
             System.out.println("\nAucune tâche à afficher.");
@@ -251,6 +304,7 @@ private void gererEcheance() {
             System.out.println("La priorité de la tâche " + tache.getId()
                     + " a été modifiée : " + ancienne + " → " + nouvelle + ".");
         } catch (IllegalArgumentException e) {
+            LOG.warn("Saisie refusée : nouvelle priorité invalide.");
             System.out.println("Erreur : " + e.getMessage());
             System.out.println("La priorité actuelle est conservée.");
         }
@@ -266,20 +320,16 @@ private void gererEcheance() {
             Tache tache = gestion.trouver(id);
             if (tache == null) {
                 System.out.println("Erreur : identifiant inexistant.");
+                LOG.warn("Identifiant de tâche inconnu : {}", id);
             }
             return tache;
         } catch (NumberFormatException e) {
+            LOG.warn("Saisie refusée : l’identifiant de tâche doit être un entier positif.");
             System.out.println("Erreur : l'identifiant doit être un entier positif.");
             return null;
         }
     }
 
-    private void quitter() {
-        System.out.println("\nFermeture de TaskFlow.\nAu revoir !");
-    }
-
-    private static class Annulation extends RuntimeException { }
-    private static class FinSaisie extends RuntimeException { }
     private void terminer() {
         System.out.println("\nMARQUER UNE TÂCHE COMME TERMINÉE\n");
 
@@ -289,20 +339,26 @@ private void gererEcheance() {
         }
 
         Tache tache = choisirTache();
-
         if (tache == null) {
             return;
         }
 
         if (tache.estTerminee()) {
+            LOG.warn("Action refusée : la tâche {} est déjà terminée.", tache.getId());
             System.out.println("Cette tâche est déjà terminée.");
             return;
         }
-
         tache.terminer();
 
         System.out.println("La tâche « " + tache.getTitre()
                 + " » est maintenant terminée.");
     }
 
+    private void quitter() {
+        System.out.println("\nFermeture de TaskFlow.\nAu revoir !");
+    }
+
+    private static class Annulation extends RuntimeException { }
+
+    private static class FinSaisie extends RuntimeException { }
 }

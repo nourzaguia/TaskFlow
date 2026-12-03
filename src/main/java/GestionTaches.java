@@ -2,8 +2,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class GestionTaches {
+    private static final Logger LOG = LoggerFactory.getLogger(GestionTaches.class);
+
     private final List<Tache> taches;
     private long prochainId;
 
@@ -24,6 +28,7 @@ public class GestionTaches {
         Tache tache = Tache.creerATFaire((int) prochainId, titre, priorite, echeance);
         taches.add(tache);
         prochainId++;
+        LOG.info("Tâche {} ajoutée", tache.getId());
         return tache;
     }
 
