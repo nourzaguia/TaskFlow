@@ -24,7 +24,7 @@ TaskFlow tient aussi un journal de son fonctionnement dans `logs/taskflow.log` (
 
 ## La version du JDK et les prérequis
 
-- JDK 26.
+- JDK 26 pour construire le projet, et Java 26 ou plus récent pour exécuter le JAR (le code est compilé pour Java 26).
 - Une connexion Internet lors de la première utilisation de Maven Wrapper.
 - Aucune installation manuelle de Maven n'est nécessaire.
 
@@ -53,7 +53,13 @@ Après la construction, Maven génère deux fichiers JAR dans le dossier `target
 - `taskflow-<version>.jar` : JAR standard.
 - `taskflow-<version>-jar-with-dependencies.jar` : JAR exécutable contenant les dépendances.
 
-Pour lancer TaskFlow depuis la racine du dépôt :
+Pour lancer TaskFlow depuis la racine du dépôt, version 1.1.0 :
+
+```bash
+java -jar target/taskflow-1.1.0-jar-with-dependencies.jar
+```
+
+La commande suivante fonctionne quelle que soit la version déclarée dans `pom.xml` (par exemple `1.1.0-SNAPSHOT` pendant le développement) :
 
 ```bash
 java -jar target/*-jar-with-dependencies.jar
@@ -72,9 +78,24 @@ Le JAR exécutable est généré automatiquement pendant la phase `package` grâ
 
 ### Installation à partir de la release
 
-TaskFlow peut aussi être installé sans les sources : télécharger le JAR exécutable joint à la release v1.1.0, puis le lancer avec `java -jar`. Seul Java est nécessaire.
+TaskFlow peut aussi être installé sans les sources. Seul Java (version 26 ou plus récente) est nécessaire.
 
-Release v1.1.0 : https://github.com/nourzaguia/TaskFlow/releases/tag/v1.1.0
+1. Télécharger `taskflow-1.1.0-jar-with-dependencies.jar`, joint à la release v1.1.0 : https://github.com/nourzaguia/TaskFlow/releases/tag/v1.1.0
+2. Ouvrir un terminal dans le dossier qui contient le JAR, puis lancer :
+
+```bash
+java -jar taskflow-1.1.0-jar-with-dependencies.jar
+```
+
+Le fichier de données (`data/taches.tsv`), le journal (`logs/taskflow.log`) et les classeurs exportés sont créés dans ce dossier (voir les sections suivantes).
+
+### Rejouer les scénarios de vérification
+
+Depuis la racine du dépôt, le script suivant construit le projet, rejoue les scénarios de `verification/scenarios/` et compare chaque sortie à sa référence. Aucune ligne de différence ne doit s'afficher :
+
+```bash
+./verification/rejouer.sh
+```
 
 ## Un exemple d'utilisation
 
@@ -157,6 +178,15 @@ Chaque ligne contient la date, le niveau, la classe et le message, par exemple :
 
 Le journal ne s’affiche pas dans la console : les messages destinés à l’utilisateur restent inchangés. Pour protéger les données, seuls les identifiants des tâches sont journalisés, jamais leur titre.
 
+## Documentation
+
+| Fichier | Contenu |
+| --- | --- |
+| [`docs/refactoring.md`](docs/refactoring.md) | Filet de sécurité, diagnostic des mauvaises odeurs et refactorings avant/après |
+| [`docs/build.md`](docs/build.md) | Structure Maven, rôle du `pom.xml`, dépendances, problème Log4j et justification des versions |
+| [`docs/verification.md`](docs/verification.md) | Scénarios de vérification et résultats |
+| [`docs/organisation.md`](docs/organisation.md) | Organisation de l'équipe, backlog et contribution de chaque membre |
+
 ## Limites et anomalies connues
 
 - Le fichier de données, le journal et les classeurs exportés sont créés par rapport au dossier courant. Lancer TaskFlow depuis un autre dossier sans la propriété `taskflow.data` utilise un autre fichier de données.
@@ -164,3 +194,4 @@ Le journal ne s’affiche pas dans la console : les messages destinés à l’ut
 - Il n’est pas possible de supprimer une tâche.
 - Le fichier `data/taches.tsv` ne doit pas être modifié à la main : une ligne mal formée empêche le démarrage de l’application.
 - Sous Windows, les caractères accentués peuvent s’afficher incorrectement sans les commandes d’encodage indiquées plus haut.
+- Un titre contenant une tabulation est accepté, mais rend le fichier de données mal formé au prochain démarrage (la tabulation sépare les champs du fichier).
