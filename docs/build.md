@@ -1,4 +1,37 @@
-# Documentation des dépendances
+# Construction et dépendances de TaskFlow
+
+## Structure du projet Maven
+
+TaskFlow suit la structure standard de Maven :
+
+```text
+TaskFlow/
+├── pom.xml                  description du projet et de sa construction
+├── mvnw, mvnw.cmd           Maven Wrapper (Linux/macOS et Windows)
+├── .mvn/wrapper/            version de Maven utilisée par le wrapper
+├── src/main/java/           sources Java
+├── src/main/resources/      ressources copiées dans le JAR (logback.xml)
+├── target/                  fichiers produits par le build (ignoré par Git)
+├── verification/            scénarios rejouables et références
+└── docs/                    documentation
+```
+
+Les sources ont été déplacées vers `src/main/java` avec `git mv`, pour conserver leur historique. Les dossiers `target/` et `logs/` sont ignorés par Git : aucun fichier produit par le build n'est versionné.
+
+## Rôle de chaque partie du pom.xml
+
+| Partie | Contenu dans TaskFlow | Rôle |
+| --- | --- | --- |
+| `modelVersion` | `4.0.0` | Version du format du `pom.xml`. |
+| `groupId` | `ca.inf1763.equipe05` | Coordonnée : l'organisation ou l'équipe qui produit le projet. |
+| `artifactId` | `taskflow` | Coordonnée : le nom du projet. |
+| `version` | `1.1.0-SNAPSHOT` pendant le développement, `1.1.0` à la livraison | Coordonnée : la version du projet. |
+| `properties` | `maven.compiler.release` = 26, `project.build.sourceEncoding` = UTF-8 | Version de Java identique à celle du README et encodage des sources en UTF-8. |
+| `dependencies` | logback-classic, poi-ooxml, log4j-to-slf4j | Les bibliothèques utilisées par TaskFlow, chacune avec une `<version>` explicite. |
+| `build` / `plugins` | maven-assembly-plugin 3.7.1 | Les plugins qui ajoutent des étapes à la construction, chacun avec une `<version>` explicite. |
+
+Les trois coordonnées `groupId:artifactId:version` identifient TaskFlow de façon unique : `ca.inf1763.equipe05:taskflow:1.1.0-SNAPSHOT`.
+
 ## Arbre des dépendances
 ```text
 ca.inf1763.equipe05:taskflow:jar:1.1.0-SNAPSHOT
@@ -32,6 +65,28 @@ Les dépendances transitives sont automatiquement récupérées par Maven, car e
 ## Portée des dépendances
 
 La portée compile signifie que les dépendances sont disponibles lors de la compilation, des tests et de l'exécution.
+
+## Plugin utilisé pour l'artefact
+
+Le JAR exécutable est produit par le plugin `maven-assembly-plugin` (version 3.7.1), configuré dans la partie `<build>` du `pom.xml` :
+
+| Élément | Rôle |
+| --- | --- |
+| `mainClass` = `Main` | Indique la classe principale dans le manifeste du JAR, pour que `java -jar` sache quelle classe lancer. |
+| `descriptorRef` = `jar-with-dependencies` | Produit un JAR qui contient les classes de TaskFlow et toutes ses dépendances. |
+| `phase` = `package` | Rattache le plugin à la phase `package` du cycle de vie. |
+| `goal` = `single` | Le but du plugin qui construit le JAR. |
+
+## Phases du cycle de vie
+
+La commande `./mvnw clean package` exécute :
+
+1. `clean` : supprime le dossier `target/`.
+2. `compile` : compile les sources de `src/main/java` et copie les ressources de `src/main/resources`.
+3. `test` : exécute les tests (aucun test automatisé pour l'instant; ils seront introduits au mini-projet 3).
+4. `package` : produit le JAR standard, puis `maven-assembly-plugin` produit le JAR exécutable avec ses dépendances.
+
+Chaque phase exécute aussi toutes les phases qui la précèdent : demander `package` déclenche `compile` et `test`.
 
 ## Taille du JAR
 
@@ -70,8 +125,5 @@ Les dépendances directes utilisent les versions fixes suivantes :
 
 Ces trois versions ne comportent aucun suffixe SNAPSHOT, alpha, beta ou RC.
 
-## Versions publiées à la date de référence
-
-Le dépôt ne précise pas la date de début du mini-projet. Pour rendre la comparaison vérifiable, la date de référence utilisée ici est le 29 novembre 2026, date de création de l'issue C3. À cette date, les versions stables publiées étaient Logback 1.6.8 (19 novembre 2026), Apache POI 6.0.0 (22 octobre 2026) et Log4j 2.26.1 (29 juin 2026). La branche 2.26.x était la ligne la plus récente de Log4j; la ligne LTS 2.25.x avait aussi la version 2.25.6 depuis le 26 novembre 2026. La version 2.26.1 est retenue ici pour rester alignée sur `log4j-api` apporté par POI. Si la date officielle de début est différente, il faudra recalculer cette comparaison pour cette date.
 
 Sources officielles : [annonces Logback](https://logback.qos.ch/news.html), [historique Apache POI](https://poi.apache.org/changes.html), [versions Log4j](https://logging.apache.org/log4j/2.x/download.html) et [notes de version Log4j](https://logging.apache.org/log4j/2.x/release-notes.html).
