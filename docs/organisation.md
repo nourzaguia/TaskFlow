@@ -85,6 +85,41 @@ Les douze récits utilisateurs sont suivis dans les Issues GitHub, qui présente
 | Corriger l'erreur de compilation dans `Main.java` | [#24](https://github.com/nourzaguia/TaskFlow/issues/24) | Corriger la structure des blocs pour rétablir la compilation. |
 | Corriger le chargement et la sauvegarde des tâches | [#30](https://github.com/nourzaguia/TaskFlow/issues/30) | Corriger les erreurs de compilation, le rechargement des priorités et l'arrêt du démarrage lorsque le fichier est illisible ou mal formé. |
 
+### 3.4. Éléments du backlog du mini-projet 2
+
+Les éléments du mini-projet 2 sont suivis dans les Issues GitHub et dans le tableau GitHub Projects. Chaque changement passe par une Issue, une branche et une pull request fusionnée dans la branche principale.
+
+**Récits utilisateurs**
+
+| Récit | Fonctionnalité | Issue | Pull request | Réalisé par |
+| --- | --- | --- | --- | --- |
+| US13 | Exporter les tâches dans un classeur Excel | [#51](https://github.com/nourzaguia/TaskFlow/issues/51) | [#69](https://github.com/nourzaguia/TaskFlow/pull/69) | Nour Zaguia |
+| US14 | Signaler les exports vides ou impossibles | [#52](https://github.com/nourzaguia/TaskFlow/issues/52) | [#70](https://github.com/nourzaguia/TaskFlow/pull/70) | Asma Noufel |
+
+**Tâches techniques**
+
+| Volet | Tâche technique | Issue | Pull request | Réalisé par |
+| --- | --- | --- | --- | --- |
+| A | Filet de sécurité : scénarios rejouables et références v1.0.0 | [#32](https://github.com/nourzaguia/TaskFlow/issues/32) | [#33](https://github.com/nourzaguia/TaskFlow/pull/33) | Nour Zaguia |
+| A | Diagnostic des mauvaises odeurs et avant/après | [#34](https://github.com/nourzaguia/TaskFlow/issues/34) | [#62](https://github.com/nourzaguia/TaskFlow/pull/62) | Nour Zaguia |
+| A | R1 – Extraire l'interface console de `Main` | [#35](https://github.com/nourzaguia/TaskFlow/issues/35) | [#60](https://github.com/nourzaguia/TaskFlow/pull/60) | Abd El Illah Kasbadji |
+| A | R2 – Centraliser le séparateur TSV | [#36](https://github.com/nourzaguia/TaskFlow/issues/36) | [#39](https://github.com/nourzaguia/TaskFlow/pull/39) | Yasmina Belambri |
+| A | R3 – Extraire la conversion d'une ligne | [#37](https://github.com/nourzaguia/TaskFlow/issues/37) | [#40](https://github.com/nourzaguia/TaskFlow/pull/40) | Yasmina Belambri |
+| A | R4 – Rendre explicite la création d'une tâche à faire | [#38](https://github.com/nourzaguia/TaskFlow/issues/38) | [#57](https://github.com/nourzaguia/TaskFlow/pull/57) | Asma Noufel |
+| A | R5 – Extract Method sur `ajouter()` | [#41](https://github.com/nourzaguia/TaskFlow/issues/41) | [#43](https://github.com/nourzaguia/TaskFlow/pull/43) | Nour Zaguia |
+| A | R6 – Renommer les méthodes | [#44](https://github.com/nourzaguia/TaskFlow/issues/44) | [#45](https://github.com/nourzaguia/TaskFlow/pull/45) | Nour Zaguia |
+| A | R7 – Remplacer les nombres magiques des champs TSV par des constantes | [#58](https://github.com/nourzaguia/TaskFlow/issues/58) | [#59](https://github.com/nourzaguia/TaskFlow/pull/59) | Fairouz Maameri |
+| B | B1 – Convertir TaskFlow en projet Maven | [#46](https://github.com/nourzaguia/TaskFlow/issues/46) | [#61](https://github.com/nourzaguia/TaskFlow/pull/61) | Nour Zaguia |
+| B | B2 – Ajouter le Maven Wrapper | [#47](https://github.com/nourzaguia/TaskFlow/issues/47) | [#65](https://github.com/nourzaguia/TaskFlow/pull/65) | Fairouz Maameri |
+| B | B3 – Préserver les données de la version 1.0.0 | [#48](https://github.com/nourzaguia/TaskFlow/issues/48) | [#64](https://github.com/nourzaguia/TaskFlow/pull/64) | Yasmina Belambri |
+| C | C1 – Journaliser avec SLF4J et Logback | [#49](https://github.com/nourzaguia/TaskFlow/issues/49) | [#66](https://github.com/nourzaguia/TaskFlow/pull/66) | Yasmina Belambri, Asma Noufel |
+| C | C2 – Journaliser les avertissements et les erreurs | [#50](https://github.com/nourzaguia/TaskFlow/issues/50) | [#68](https://github.com/nourzaguia/TaskFlow/pull/68) | Asma Noufel |
+| C | C3 – Unifier la journalisation et documenter les dépendances | [#53](https://github.com/nourzaguia/TaskFlow/issues/53) | [#71](https://github.com/nourzaguia/TaskFlow/pull/71) | Abd El Illah Kasbadji, Yasmina Belambri, Nour Zaguia |
+| D | D1 – Produire un JAR exécutable | [#54](https://github.com/nourzaguia/TaskFlow/issues/54) | [#67](https://github.com/nourzaguia/TaskFlow/pull/67) | Fairouz Maameri, Yasmina Belambri |
+| D | D2 – Livrer la version 1.1.0 (version, étiquette et release) | [#55](https://github.com/nourzaguia/TaskFlow/issues/55) | [#72](https://github.com/nourzaguia/TaskFlow/pull/72) | Abd El Illah Kasbadji |
+| D | D3 – Prouver la reproductibilité | [#56](https://github.com/nourzaguia/TaskFlow/issues/56) | Après la release | – |
+| D | Mettre à jour la documentation pour la version 1.1.0 | [#73](https://github.com/nourzaguia/TaskFlow/issues/73) | En cours | Nour Zaguia |
+
 ## 4. Priorités et estimations
 
 ### 4.1. Niveaux de priorité
@@ -223,6 +258,8 @@ Les résultats détaillés des tests de la version vérifiée figurent dans [ver
 
 ## 7. Contribution de chaque membre
 
+### 7.1. Mini-projet 1
+
 | Membre | Récits réalisés | Pull requests ouvertes | Revues effectuées | Tâches techniques et corrections |
 | --- | --- | --- | --- | --- |
 | **Abd El Illah Kasbadji** | US08 ([#13](https://github.com/nourzaguia/TaskFlow/issues/13)), US09 ([#14](https://github.com/nourzaguia/TaskFlow/issues/14)), US10 ([#15](https://github.com/nourzaguia/TaskFlow/issues/15)) | [#26](https://github.com/nourzaguia/TaskFlow/pull/26) US08 Sauvegarder les tâches<br>[#27](https://github.com/nourzaguia/TaskFlow/pull/27) US09 Recharger les tâches<br>[#28](https://github.com/nourzaguia/TaskFlow/pull/28) US10 Démarrer sans fichier | [#29](https://github.com/nourzaguia/TaskFlow/pull/29) Fichiers illisibles et mal formés (US11, US12) | – |
@@ -230,3 +267,13 @@ Les résultats détaillés des tests de la version vérifiée figurent dans [ver
 | **Fairouz Maameri** | US10 ([#15](https://github.com/nourzaguia/TaskFlow/issues/15), US11 ([#16](https://github.com/nourzaguia/TaskFlow/issues/16)), US12 ([#17](https://github.com/nourzaguia/TaskFlow/issues/17)) | [#29](https://github.com/nourzaguia/TaskFlow/pull/29) Fichiers illisibles et mal formés (US11, US12) | [#26](https://github.com/nourzaguia/TaskFlow/pull/26) US08<br>[#27](https://github.com/nourzaguia/TaskFlow/pull/27) US09<br>[#28](https://github.com/nourzaguia/TaskFlow/pull/28) US10 | – |
 | **Nour Zaguia** | US01 ([#3](https://github.com/nourzaguia/TaskFlow/issues/3)), US02 ([#4](https://github.com/nourzaguia/TaskFlow/issues/4)) | [#2](https://github.com/nourzaguia/TaskFlow/pull/2) Initialiser la structure du projet<br>[#10](https://github.com/nourzaguia/TaskFlow/pull/10) Ajouter les classes de base<br>[#11](https://github.com/nourzaguia/TaskFlow/pull/11) US01 Ajouter une tâche<br>[#18](https://github.com/nourzaguia/TaskFlow/pull/18) Ajouter l'affichage des tâches<br>[#25](https://github.com/nourzaguia/TaskFlow/pull/25) Correction du bloc catch et des accolades<br>[#31](https://github.com/nourzaguia/TaskFlow/pull/31) Correction du chargement et de la sauvegarde | [#21](https://github.com/nourzaguia/TaskFlow/pull/21), [#22](https://github.com/nourzaguia/TaskFlow/pull/22), [#23](https://github.com/nourzaguia/TaskFlow/pull/23) (échéances) | Structure d'une tâche : Issue [#9](https://github.com/nourzaguia/TaskFlow/issues/9), PR [#10](https://github.com/nourzaguia/TaskFlow/pull/10)<br>Erreur de compilation : Issue [#24](https://github.com/nourzaguia/TaskFlow/issues/24), PR [#25](https://github.com/nourzaguia/TaskFlow/pull/25)<br>Chargement et sauvegarde : PR [#31](https://github.com/nourzaguia/TaskFlow/pull/31) |
 | **Yasmina Belambri** | US03 ([#5](https://github.com/nourzaguia/TaskFlow/issues/5)), US04 ([#6](https://github.com/nourzaguia/TaskFlow/issues/6)) | [#19](https://github.com/nourzaguia/TaskFlow/pull/19) US03 Terminer une tâche<br>[#20](https://github.com/nourzaguia/TaskFlow/pull/20) US04 Modifier la priorité | [#11](https://github.com/nourzaguia/TaskFlow/pull/11) US01 Ajouter une tâche<br>[#18](https://github.com/nourzaguia/TaskFlow/pull/18) Ajouter l'affichage des tâches | – |
+
+### 7.2. Mini-projet 2
+
+| Membre | Refactoring (volet A) | Volets B, C et D | Autres contributions |
+| --- | --- | --- | --- |
+| **Abd El Illah Kasbadji** | R1 : [#60](https://github.com/nourzaguia/TaskFlow/pull/60) | C3 : [#71](https://github.com/nourzaguia/TaskFlow/pull/71)<br>D2 : [#72](https://github.com/nourzaguia/TaskFlow/pull/72) | – |
+| **Asma Noufel** | R4 : [#57](https://github.com/nourzaguia/TaskFlow/pull/57) | C2 : [#68](https://github.com/nourzaguia/TaskFlow/pull/68)<br>US14 : [#70](https://github.com/nourzaguia/TaskFlow/pull/70)<br>C1 : adaptation du rejeu des scénarios dans [#66](https://github.com/nourzaguia/TaskFlow/pull/66) | – |
+| **Fairouz Maameri** | R7 : [#59](https://github.com/nourzaguia/TaskFlow/pull/59) | B2 : [#65](https://github.com/nourzaguia/TaskFlow/pull/65)<br>D1 : [#67](https://github.com/nourzaguia/TaskFlow/pull/67) | – |
+| **Nour Zaguia** | R5 : [#43](https://github.com/nourzaguia/TaskFlow/pull/43)<br>R6 : [#45](https://github.com/nourzaguia/TaskFlow/pull/45) | B1 : [#61](https://github.com/nourzaguia/TaskFlow/pull/61)<br>US13 : [#69](https://github.com/nourzaguia/TaskFlow/pull/69) | Filet de sécurité : [#33](https://github.com/nourzaguia/TaskFlow/pull/33)<br>Diagnostic et avant/après : [#62](https://github.com/nourzaguia/TaskFlow/pull/62)<br>Documentation de la version 1.1.0 : [#73](https://github.com/nourzaguia/TaskFlow/issues/73) |
+| **Yasmina Belambri** | R2 : [#39](https://github.com/nourzaguia/TaskFlow/pull/39)<br>R3 : [#40](https://github.com/nourzaguia/TaskFlow/pull/40) | B3 : [#64](https://github.com/nourzaguia/TaskFlow/pull/64)<br>C1 : [#66](https://github.com/nourzaguia/TaskFlow/pull/66) | Documentation de D1 et C3 : tailles du JAR et versions des dépendances |
