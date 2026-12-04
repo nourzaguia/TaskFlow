@@ -18,12 +18,13 @@
 | 5 | Gérer l’échéance | Définir, modifier ou retirer l’échéance d’une tâche. |
 | 6 | Sauvegarder | Enregistrer toutes les tâches dans le fichier de données. |
 | 7 | Exporter vers Excel | Exporter toutes les tâches dans un classeur Excel (`.xlsx`). |
-| 0 | Quitter | Fermer l’application sans sauvegarde automatique. |
+| 0 | Quitter | Sauvegarder les tâches, puis fermer l’application. |
 
+TaskFlow tient aussi un journal de son fonctionnement dans `logs/taskflow.log` (voir la section « Le journal »).
 
 ## La version du JDK et les prérequis
 
-- JDK 26.
+- JDK 26 pour construire le projet, et Java 26 ou plus récent pour exécuter le JAR (le code est compilé pour Java 26).
 - Une connexion Internet lors de la première utilisation de Maven Wrapper.
 - Aucune installation manuelle de Maven n'est nécessaire.
 
@@ -52,7 +53,13 @@ Après la construction, Maven génère deux fichiers JAR dans le dossier `target
 - `taskflow-<version>.jar` : JAR standard.
 - `taskflow-<version>-jar-with-dependencies.jar` : JAR exécutable contenant les dépendances.
 
-Pour lancer TaskFlow depuis la racine du dépôt :
+Pour lancer TaskFlow depuis la racine du dépôt, version 1.1.0 :
+
+```bash
+java -jar target/taskflow-1.1.0-jar-with-dependencies.jar
+```
+
+La commande suivante fonctionne quelle que soit la version déclarée dans `pom.xml` (par exemple `1.1.0-SNAPSHOT` pendant le développement) :
 
 ```bash
 java -jar target/*-jar-with-dependencies.jar
@@ -68,6 +75,27 @@ java "-Dstdout.encoding=UTF-8" -jar $jar.FullName
 ```
 
 Le JAR exécutable est généré automatiquement pendant la phase `package` grâce au plugin `maven-assembly-plugin`, avec `Main` comme classe principale.
+
+### Installation à partir de la release
+
+TaskFlow peut aussi être installé sans les sources. Seul Java (version 26 ou plus récente) est nécessaire.
+
+1. Télécharger `taskflow-1.1.0-jar-with-dependencies.jar`, joint à la release v1.1.0 : https://github.com/nourzaguia/TaskFlow/releases/tag/v1.1.0
+2. Ouvrir un terminal dans le dossier qui contient le JAR, puis lancer :
+
+```bash
+java -jar taskflow-1.1.0-jar-with-dependencies.jar
+```
+
+Le fichier de données (`data/taches.tsv`), le journal (`logs/taskflow.log`) et les classeurs exportés sont créés dans ce dossier (voir les sections suivantes).
+
+### Rejouer les scénarios de vérification
+
+Depuis la racine du dépôt, le script suivant construit le projet, rejoue les scénarios de `verification/scenarios/` et compare chaque sortie à sa référence. Aucune ligne de différence ne doit s'afficher :
+
+```bash
+./verification/rejouer.sh
+```
 
 ## Un exemple d'utilisation
 
@@ -86,13 +114,13 @@ Le JAR exécutable est généré automatiquement pendant la phase `package` grâ
 
 ## L’emplacement et le format du fichier de données
 
-Par défaut, les tâches sont enregistrées dans `data/taches.tsv`, chemin relatif au dossier courant (le dossier depuis lequel Java est lancé). Pour lancer TaskFlow depuis un autre dossier, indiquez le chemin du fichier avec la propriété `taskflow.data`, par exemple :
+Par défaut, les tâches sont enregistrées dans `data/taches.tsv`, chemin relatif au dossier courant (le dossier depuis lequel Java est lancé). Pour lancer TaskFlow depuis un autre dossier, indiquez le chemin du fichier avec la propriété `taskflow.data`, placée avant `-jar`, par exemple :
 
 ```sh
-java -Dtaskflow.data="C:/chemin/vers/TaskFlow/data/taches.tsv" -cp target/classes Main
+java -Dtaskflow.data="C:/chemin/vers/TaskFlow/data/taches.tsv" -jar taskflow-1.1.0-jar-with-dependencies.jar
 ```
 
-La même propriété s'applique à un JAR exécutable en la plaçant avant `-jar`. Sans cette propriété, un lancement depuis un autre dossier utilise ou crée `data/taches.tsv` dans ce dossier. Le format TSV reste compatible avec les fichiers de la version 1.0.0.
+Sans cette propriété, un lancement depuis un autre dossier utilise ou crée `data/taches.tsv` dans ce dossier. Le format TSV reste compatible avec les fichiers de la version 1.0.0.
 
 Chaque ligne représente une tâche et contient cinq champs séparés par des tabulations :
 1. Identifiant.
@@ -129,3 +157,41 @@ Le classeur contient une feuille `Tâches` : une ligne d’en-tête, puis une li
 Chaque export réussi est consigné dans `logs/taskflow.log`, avec le nombre de tâches exportées et le nom du fichier.
 
 Si la liste des tâches est vide, l’option 7 affiche « Aucune tâche à exporter. » et revient à l’invite du menu. Aucun nom de fichier n’est demandé et aucun classeur Excel n’est créé.
+
+## Le journal
+
+TaskFlow écrit un journal dans le fichier `logs/taskflow.log`, relatif au dossier courant (le dossier depuis lequel Java est lancé). Le dossier `logs` est créé au besoin et il est ignoré par Git.
+
+Chaque ligne contient la date, le niveau, la classe et le message, par exemple :
+
+```text
+2026-12-02 16:05:28.662 INFO  GestionTaches - Tâche 4 ajoutée
+```
+
+Événements journalisés :
+
+| Niveau | Événements |
+| --- | --- |
+| INFO | Démarrage et arrêt, nombre de tâches chargées, sauvegarde réussie, export réussi |
+| WARN | Saisie invalide refusée, identifiant inconnu, tâche déjà terminée |
+| ERROR | Fichier de données illisible ou mal formé, échec d’une sauvegarde ou d’un export (avec l’exception) |
+
+Le journal ne s’affiche pas dans la console : les messages destinés à l’utilisateur restent inchangés. Pour protéger les données, seuls les identifiants des tâches sont journalisés, jamais leur titre.
+
+## Documentation
+
+| Fichier | Contenu |
+| --- | --- |
+| [`docs/refactoring.md`](docs/refactoring.md) | Filet de sécurité, diagnostic des mauvaises odeurs et refactorings avant/après |
+| [`docs/build.md`](docs/build.md) | Structure Maven, rôle du `pom.xml`, dépendances, problème Log4j et justification des versions |
+| [`docs/verification.md`](docs/verification.md) | Scénarios de vérification et résultats |
+| [`docs/organisation.md`](docs/organisation.md) | Organisation de l'équipe, backlog et contribution de chaque membre |
+
+## Limites et anomalies connues
+
+- Le fichier de données, le journal et les classeurs exportés sont créés par rapport au dossier courant. Lancer TaskFlow depuis un autre dossier sans la propriété `taskflow.data` utilise un autre fichier de données.
+- L’export remplace sans confirmation un classeur existant du même nom.
+- Il n’est pas possible de supprimer une tâche.
+- Le fichier `data/taches.tsv` ne doit pas être modifié à la main : une ligne mal formée empêche le démarrage de l’application.
+- Sous Windows, les caractères accentués peuvent s’afficher incorrectement sans les commandes d’encodage indiquées plus haut.
+- Un titre contenant une tabulation est accepté, mais rend le fichier de données mal formé au prochain démarrage (la tabulation sépare les champs du fichier).
