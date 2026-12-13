@@ -40,7 +40,7 @@ Les classes de logique et de persistance atteignent les taux de couverture suiva
 
 | Classe | Couverture des lignes |
 | --- | --- |
-| `Tache` | 100 % |
+| `Tache` | 97 % |
 | `GestionTaches` | 100 % |
 | `FichierTaches` | 100 % |
 | `Priorite` | 100 % |
