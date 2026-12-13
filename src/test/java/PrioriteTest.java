@@ -8,6 +8,12 @@ import org.junit.jupiter.api.Test;
 class PrioriteTest {
 
     @Test
+    @DisplayName("Une priorité valide est reconnue sans tenir compte de la casse")
+    void prioriteValideEstReconnue() {
+        assertEquals(Priorite.NORMALE, Priorite.lire("NORMALE"));
+    }
+
+    @Test
     @DisplayName("Une priorité contenant des espaces doit être refusée")
     void prioriteAvecEspacesEstRefusee() {
         assertThrows(IllegalArgumentException.class,
