@@ -18,6 +18,7 @@
 | 5 | Gérer l’échéance | Définir, modifier ou retirer l’échéance d’une tâche. |
 | 6 | Sauvegarder | Enregistrer toutes les tâches dans le fichier de données. |
 | 7 | Exporter vers Excel | Exporter toutes les tâches dans un classeur Excel (`.xlsx`). |
+| 8 | Envoyer un résumé | Afficher les compteurs par statut, les tâches en retard et les détails simulés d’envoi au service de rapports. |
 | 0 | Quitter | Sauvegarder les tâches, puis fermer l’application. |
 
 TaskFlow tient aussi un journal de son fonctionnement dans `logs/taskflow.log` (voir la section « Le journal »).
