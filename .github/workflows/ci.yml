@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Recuperer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Installer Java 26
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '26'
@@ -55,15 +55,16 @@ jobs:
             sortie.txt
 
       - name: Publier le JAR
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: taskflow-jar
           path: target/*-jar-with-dependencies.jar
           if-no-files-found: error
 
       - name: Publier le rapport de couverture
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: rapport-jacoco
           path: target/site/jacoco/
           if-no-files-found: error
+
