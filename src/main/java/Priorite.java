@@ -10,7 +10,7 @@ public enum Priorite {
 
     public static Priorite lire(String texte) {
         for (Priorite priorite : values()) {
-            if (priorite.libelle.equalsIgnoreCase(texte.trim())) {
+            if (priorite.libelle.equalsIgnoreCase(texte)) {
                 return priorite;
             }
         }
