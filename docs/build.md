@@ -1,5 +1,52 @@
 # Construction et dépendances de TaskFlow
 
+## 4. Construction et tests
+
+Depuis la racine du dépôt, les commandes suivantes construisent le projet et produisent le rapport de couverture :
+
+### Windows
+
+```powershell
+.\mvnw.cmd verify
+```
+
+### Linux et macOS
+
+```bash
+./mvnw verify
+```
+
+La phase `verify` compile les sources, exécute les tests JUnit, génère le rapport JaCoCo puis construit les artefacts Maven.
+
+Les tests sont organisés dans `src/test/java` :
+
+| Classe | Responsabilité |
+| --- | --- |
+| `TacheTest` | Construction, changement de statut, priorité, échéance et détection du retard |
+| `GestionTachesTest` | Ajout des tâches et gestion des identifiants |
+| `FichierTachesTest` | Sauvegarde, rechargement et rejet des données invalides |
+| `PrioriteTest` | Lecture et validation des valeurs de priorité |
+
+Le rapport JaCoCo est généré dans `target/site/jacoco/index.html`. Ouvrez ce fichier dans un navigateur pour consulter la couverture par classe.
+
+Résultat obtenu lors de la vérification A2 :
+
+```text
+Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Les classes de logique et de persistance atteignent les taux de couverture suivants :
+
+| Classe | Couverture des lignes |
+| --- | --- |
+| `Tache` | 97 % |
+| `GestionTaches` | 100 % |
+| `FichierTaches` | 100 % |
+| `Priorite` | 100 % |
+
+Les captures de la fin de `./mvnw verify` et de la page d'accueil JaCoCo doivent être conservées dans la documentation ou jointes à la pull request pour fournir une preuve visuelle du résultat.
+
 ## Structure du projet Maven
 
 TaskFlow suit la structure standard de Maven :
