@@ -6,49 +6,38 @@ import java.util.Properties;
 import java.util.Set;
 
 public class ConfigurationTaches {
-    private static final Set<String> ENVIRONNEMENTS =
-            Set.of("dev", "test", "prod");
 
-    private final Properties valeurs = new Properties();
-    private String environnement;
+    private static final Set<String> ENVIRONNEMENTS = Set.of("dev", "test", "prod");
 
-    public ConfigurationTaches(Map<String, String> variablesEnvironnement,
-                               String[] arguments) throws ConfigurationException {
+    private final Map<String, String> variables;
+    private final Properties parametres;
+    private final Properties fichiers = new Properties();
+    private final String environnement;
+
+    public ConfigurationTaches(Map<String, String> variables, Properties parametres)
+            throws ConfigurationException {
+        this.variables = variables;
+        this.parametres = parametres;
         charger("application.properties");
 
-        String environnement = lireParametre(
-                "APP_ENV", "APP_ENV", variablesEnvironnement, arguments);
-        if (environnement == null || environnement.isBlank()) {
-            environnement = "dev";
-        }
-        environnement = environnement.trim().toLowerCase(Locale.ROOT);
-
-        if (!ENVIRONNEMENTS.contains(environnement)) {
+        String env = lire("app.env");
+        env = (env == null) ? "dev" : env.trim().toLowerCase(Locale.ROOT);
+        if (!ENVIRONNEMENTS.contains(env)) {
             throw new ConfigurationException(
                     "APP_ENV désigne un environnement inconnu : "
-                    + environnement + ". Définissez APP_ENV avec dev, test ou prod.");
+                    + env + ". Définissez APP_ENV avec dev, test ou prod.");
         }
-
-        this.environnement = environnement;
+        this.environnement = env;
         charger("application-" + environnement + ".properties");
-        for (String cle : new String[] {
-                "taskflow.donnees",
-                "taskflow.exports",
-                "rapports.url",
-                "rapports.cle"
-        }) {
-            String valeur = lireParametre(cle, variableEnvironnement(cle),
-                    variablesEnvironnement, arguments);
-            if (valeur != null) {
-                valeurs.setProperty(cle, valeur);
-            }
-        }
 
-        String secret = valeur("rapports.cle");
-        if (secret == null || secret.isBlank()) {
+        if (lire("rapports.cle") == null) {
             throw new ConfigurationException(
                     "RAPPORTS_CLE est absent ou vide. Définissez RAPPORTS_CLE.");
         }
+    }
+
+    public static ConfigurationTaches depuisLeSysteme() throws ConfigurationException {
+        return new ConfigurationTaches(System.getenv(), System.getProperties());
     }
 
     public String getEnvironnement() {
@@ -56,87 +45,56 @@ public class ConfigurationTaches {
     }
 
     public String getDonnees() {
-        return valeur("taskflow.donnees");
+        return lire("taskflow.donnees");
     }
 
     public String getExports() {
-        return valeur("taskflow.exports");
+        return lire("taskflow.exports");
     }
 
     public String getRapportsUrl() {
-        return valeur("rapports.url");
+        return lire("rapports.url");
     }
 
     public String getRapportsCle() {
-        return valeur("rapports.cle");
+        return lire("rapports.cle");
     }
 
-    public String valeur(String cle) {
-        String valeur = valeurs.getProperty(cle);
-        return valeur == null || valeur.isBlank() ? null : valeur;
+    // Ordre de priorité : paramètre -D, variable d'environnement, fichiers.
+    public String lire(String cle) {
+        String parametre = parametres.getProperty(cle);
+        if (estDefinie(parametre)) {
+            return parametre;
+        }
+        String variable = variables.get(nomDeVariable(cle));
+        if (estDefinie(variable)) {
+            return variable;
+        }
+        String fichier = fichiers.getProperty(cle);
+        return estDefinie(fichier) ? fichier : null;
     }
 
-    private String lireValeurDirecte(String cle) {
-        return valeurs.getProperty(cle);
+    static String nomDeVariable(String cle) {
+        return cle.toUpperCase(Locale.ROOT).replace('.', '_');
+    }
+
+    private static boolean estDefinie(String valeur) {
+        return valeur != null && !valeur.isBlank();
     }
 
     private void charger(String ressource) throws ConfigurationException {
         try (InputStream flux = ConfigurationTaches.class
                 .getClassLoader()
                 .getResourceAsStream(ressource)) {
-            if (flux != null) {
-                valeurs.load(flux);
-            } else if (!"application.properties".equals(ressource)) {
+            if (flux == null) {
                 throw new ConfigurationException(
-                        "Fichier de configuration inconnu : " + ressource);
+                        "Fichier de configuration introuvable : " + ressource);
             }
+            fichiers.load(flux);
         } catch (IOException e) {
             throw new ConfigurationException(
                     "Impossible de lire " + ressource + ".", e);
         }
-    }
-
-    private String lireParametre(String cleSysteme, String cleEnv,
-                                 Map<String, String> env, String[] arguments) {
-        if (arguments != null) {
-            for (String argument : arguments) {
-                if (argument.equals("-D" + cleSysteme + "=")
-                        || argument.startsWith("-D" + cleSysteme + "=")) {
-                    String prefixe = "-D" + cleSysteme + "=";
-                    String valeur = argument.substring(prefixe.length());
-                    if (!valeur.isEmpty()) {
-                        return valeur;
-                    }
-                }
-                if (argument.startsWith("--" + cleSysteme + "=")) {
-                    return argument.substring(("--" + cleSysteme + "=").length());
-                }
-            }
-        }
-
-        String systeme = System.getProperty(cleSysteme);
-        if (systeme != null && !systeme.isBlank()) {
-            return systeme;
-        }
-
-        if (env != null) {
-            String envValeur = env.get(cleEnv);
-            if (envValeur != null && !envValeur.isBlank()) {
-                return envValeur;
-            }
-        }
-
-        return null;
-    }
-
-    private String variableEnvironnement(String cle) {
-        return switch (cle) {
-            case "taskflow.donnees" -> "TASKFLOW_DONNEES";
-            case "taskflow.exports" -> "TASKFLOW_EXPORTS";
-            case "rapports.url" -> "RAPPORTS_URL";
-            case "rapports.cle" -> "RAPPORTS_CLE";
-            default -> cle;
-        };
     }
 
     public static class ConfigurationException extends Exception {

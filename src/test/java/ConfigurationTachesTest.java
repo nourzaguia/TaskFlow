@@ -2,19 +2,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
+import java.util.Properties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 @DisplayName("Tests de la configuration par environnement")
 class ConfigurationTachesTest {
+
+    private static final Properties AUCUN_PARAMETRE = new Properties();
+
     @Test
     @DisplayName("L'environnement dev est utilisé par défaut")
     void environnementParDefaut() throws Exception {
-        ConfigurationTaches configuration =
-                new ConfigurationTaches(
-                        Map.of("RAPPORTS_CLE", "secret123"),
-                        new String[0]);
+        // Arrange : seulement la clé, sans APP_ENV
+        Map<String, String> variables = Map.of("RAPPORTS_CLE", "secret123");
 
+        // Act
+        ConfigurationTaches configuration =
+                new ConfigurationTaches(variables, AUCUN_PARAMETRE);
+
+        // Assert
         assertEquals("dev", configuration.getEnvironnement());
         assertEquals("data/taches.tsv", configuration.getDonnees());
         assertEquals("exports", configuration.getExports());
@@ -23,56 +30,63 @@ class ConfigurationTachesTest {
     @Test
     @DisplayName("Le fichier d'environnement remplace la valeur de base")
     void fichierEnvironnementRemplaceLaBase() throws Exception {
+        Map<String, String> variables = Map.of(
+                "APP_ENV", "prod",
+                "RAPPORTS_CLE", "secret123");
+
         ConfigurationTaches configuration =
-                new ConfigurationTaches(
-                        Map.of(
-                                "APP_ENV", "prod",
-                                "RAPPORTS_CLE", "secret123"),
-                        new String[0]);
+                new ConfigurationTaches(variables, AUCUN_PARAMETRE);
 
         assertEquals("https://rapports.example.invalid/prod",
                 configuration.getRapportsUrl());
     }
 
     @Test
-    @DisplayName("Le paramètre le plus prioritaire remplace l'environnement")
-    void ordreDePriorite() throws Exception {
-        ConfigurationTaches configuration =
-                new ConfigurationTaches(
-                        Map.of(
-                                "APP_ENV", "test",
-                                "RAPPORTS_URL", "https://env.example",
-                                "RAPPORTS_CLE", "env-secret"),
-                        new String[] {
-                                "-Drapports.url=https://parametre.example",
-                                "-Drapports.cle=parametre-secret"
-                        });
+    @DisplayName("Une variable d'environnement l'emporte sur les fichiers")
+    void variableLEmporteSurLesFichiers() throws Exception {
+        Map<String, String> variables = Map.of(
+                "APP_ENV", "test",
+                "RAPPORTS_URL", "https://variable.example",
+                "RAPPORTS_CLE", "secret123");
 
-        assertEquals("https://parametre.example",
-                configuration.getRapportsUrl());
-        assertEquals("parametre-secret",
-                configuration.getRapportsCle());
+        ConfigurationTaches configuration =
+                new ConfigurationTaches(variables, AUCUN_PARAMETRE);
+
+        assertEquals("https://variable.example", configuration.getRapportsUrl());
+    }
+
+    @Test
+    @DisplayName("Un paramètre -D l'emporte sur une variable d'environnement")
+    void parametreLEmporteSurLaVariable() throws Exception {
+        Map<String, String> variables = Map.of(
+                "RAPPORTS_URL", "https://variable.example",
+                "RAPPORTS_CLE", "secret123");
+        Properties parametres = new Properties();
+        parametres.setProperty("rapports.url", "https://parametre.example");
+
+        ConfigurationTaches configuration =
+                new ConfigurationTaches(variables, parametres);
+
+        assertEquals("https://parametre.example", configuration.getRapportsUrl());
     }
 
     @Test
     @DisplayName("Un secret absent est refusé")
     void secretAbsentRefuse() {
-        assertThrows(
-                ConfigurationTaches.ConfigurationException.class,
-                () -> new ConfigurationTaches(
-                        Map.of("APP_ENV", "dev"),
-                        new String[0]));
+        Map<String, String> variables = Map.of("APP_ENV", "dev");
+
+        assertThrows(ConfigurationTaches.ConfigurationException.class,
+                () -> new ConfigurationTaches(variables, AUCUN_PARAMETRE));
     }
 
     @Test
     @DisplayName("Un environnement inconnu est refusé")
     void environnementInconnuRefuse() {
-        assertThrows(
-                ConfigurationTaches.ConfigurationException.class,
-                () -> new ConfigurationTaches(
-                        Map.of(
-                                "APP_ENV", "staging",
-                                "RAPPORTS_CLE", "secret123"),
-                        new String[0]));
+        Map<String, String> variables = Map.of(
+                "APP_ENV", "staging",
+                "RAPPORTS_CLE", "secret123");
+
+        assertThrows(ConfigurationTaches.ConfigurationException.class,
+                () -> new ConfigurationTaches(variables, AUCUN_PARAMETRE));
     }
 }

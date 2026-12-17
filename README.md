@@ -35,7 +35,7 @@ Les fichiers disponibles sont :
 
 L'ordre de priorité, du plus fort au plus faible, est :
 
-1. Paramètre `-D` ou argument `--clé=valeur`;
+1. Paramètre `-D`, placé avant `-jar`;
 2. Variable d'environnement;
 3. Fichier de l'environnement;
 4. Fichier de base.

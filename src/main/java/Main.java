@@ -7,7 +7,7 @@ public class Main {
     public static void main(String[] args) {
         try {
             ConfigurationTaches configuration =
-                    new ConfigurationTaches(System.getenv(), args);
+                ConfigurationTaches.depuisLeSysteme();
             LOG.info("Démarrage de TaskFlow");
             new InterfaceConsole(configuration).executer();
             LOG.info("Arrêt de TaskFlow");
