@@ -121,9 +121,10 @@ Le fichier de données (`data/taches.tsv`), le journal (`logs/taskflow.log`) et 
 
 ### Rejouer les scénarios de vérification
 
-Depuis la racine du dépôt, le script suivant construit le projet, rejoue les scénarios de `verification/scenarios/` et compare chaque sortie à sa référence. Aucune ligne de différence ne doit s'afficher :
+Depuis la racine du dépôt, le script suivant construit le projet, rejoue les scénarios de `verification/scenarios/` et compare chaque sortie à sa référence. TaskFlow refusant de démarrer sans clé du service de rapports, la variable `RAPPORTS_CLE` doit être définie : copier `.env.example` vers `.env`, y inscrire la clé de test, puis charger ses variables avant de lancer le script. Aucune ligne de différence ne doit s'afficher :
 
 ```bash
+set -a; source .env; set +a
 ./verification/rejouer.sh
 ```
 
