@@ -15,13 +15,13 @@ Votre choix :
 EXPORTER LES TÂCHES VERS EXCEL
 
 Appuyez sur Entrée pour utiliser le nom taches.xlsx.
-Nom du fichier : Export réussi : 3 tâche(s) dans taches.xlsx.
+Nom du fichier : Export réussi : 3 tâche(s) dans exports/taches.xlsx.
 
 Votre choix : 
 EXPORTER LES TÂCHES VERS EXCEL
 
 Appuyez sur Entrée pour utiliser le nom taches.xlsx.
-Nom du fichier : Export réussi : 3 tâche(s) dans rapport.xlsx.
+Nom du fichier : Export réussi : 3 tâche(s) dans exports/rapport.xlsx.
 
 Votre choix : 
 SAUVEGARDE DES DONNÉES
