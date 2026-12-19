@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,10 +18,26 @@ public class InterfaceConsole {
 
     private final Scanner clavier = new Scanner(System.in, "UTF-8");
     private GestionTaches gestion;
-    private final FichierTaches fichier =
-            new FichierTaches(Path.of(
-                    System.getProperty("taskflow.data", Path.of("data", "taches.tsv").toString())));
+    private final FichierTaches fichier;
     private final ExportExcel export = new ExportExcel();
+    private final Path dossierExports;
+    private final ConfigurationTaches configuration;
+
+    public InterfaceConsole() {
+        this(null);
+    }
+
+    public InterfaceConsole(ConfigurationTaches configuration) {
+        this.configuration = configuration;
+        String donnees = configuration == null
+                ? Path.of("data", "taches.tsv").toString()
+                : configuration.getDonnees();
+        String exports = configuration == null
+                ? "exports"
+                : configuration.getExports();
+        fichier = new FichierTaches(Path.of(donnees));
+        dossierExports = Path.of(exports);
+    }
 
     public void executer() {
         System.out.println("TASKFLOW — Gestion des tâches\n");
@@ -50,6 +67,7 @@ public class InterfaceConsole {
                     case "5" -> gererEcheance();
                     case "6" -> sauvegarder();
                     case "7" -> exporter();
+                    case "8" -> envoyerResume();
                     case "0" -> {
                         if (sauvegarder()) {
                             quitter();
@@ -59,7 +77,7 @@ public class InterfaceConsole {
                     }
                     default -> {
                         LOG.warn("Saisie refusée : option du menu invalide.");
-                        System.out.println("Erreur : choisissez une option de 0 à 7.");
+                        System.out.println("Erreur : choisissez une option de 0 à 8.");
                     }
                 }
                 System.out.println();
@@ -109,7 +127,10 @@ public class InterfaceConsole {
         }
 
         try {
-            Path chemin = Path.of(nom);
+            if (Files.notExists(dossierExports)) {
+                Files.createDirectories(dossierExports);
+            }
+            Path chemin = dossierExports.resolve(nom);
             export.exporter(gestion.getTaches(), chemin);
             int nombre = gestion.getTaches().size();
             LOG.info("Export Excel réussi : {} tâche(s) dans {}", nombre, chemin.getFileName());
@@ -121,6 +142,29 @@ public class InterfaceConsole {
         }
     }
 
+    private void envoyerResume() {
+        System.out.println("\nENVOI DU RÉSUMÉ\n");
+
+        if (configuration == null) {
+            System.out.println("Erreur : la configuration du service de rapports est absente.");
+            return;
+        }
+
+        ResumeRapports resume =
+                ResumeRapports.calculer(gestion.getTaches(), LocalDate.now());
+        String adresse = configuration.getRapportsUrl();
+        String cle = configuration.getRapportsCle();
+
+        System.out.println("Résumé des tâches");
+        System.out.println("À faire   : " + resume.aFaire());
+        System.out.println("Terminées : " + resume.terminees());
+        System.out.println("En retard : " + resume.enRetard());
+        System.out.println("Adresse   : " + adresse);
+        System.out.println("Clé       : " + ResumeRapports.masquerCle(cle));
+        System.out.println("\nEnvoi simulé : aucun appel réseau effectué.");
+        LOG.info("Résumé envoyé (simulation) au service de rapports : {}", adresse);
+    }
+
     private void afficherMenu() {
         System.out.println("""
                 1. Ajouter une tâche
@@ -130,6 +174,7 @@ public class InterfaceConsole {
                 5. Gérer l’échéance d’une tâche
                 6. Sauvegarder les données
                 7. Exporter les tâches vers Excel
+                8. Envoyer un résumé au service de rapports
                 0. Quitter
 
                 """);
