@@ -1,0 +1,15 @@
+services:
+  taskflow:
+    build: .
+    image: taskflow:1.2.0
+    env_file: .env
+    environment:
+      APP_ENV: dev
+      TASKFLOW_DONNEES: /app/data/taches.tsv
+      TASKFLOW_EXPORTS: /app/exports
+    volumes:
+      - taskflow-donnees:/app/data
+      - ./exports:/app/exports
+
+volumes:
+  taskflow-donnees:
