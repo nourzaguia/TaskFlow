@@ -60,4 +60,11 @@ public class Tache {
     public void terminer() {
         terminee = true;
     }
+
+    public boolean estEnRetard(LocalDate aujourdHui) {
+        if (aujourdHui == null) {
+            throw new IllegalArgumentException("La date du jour est obligatoire.");
+        }
+        return !terminee && echeance != null && echeance.isBefore(aujourdHui);
+    }
 }

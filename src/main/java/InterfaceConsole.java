@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,10 +18,24 @@ public class InterfaceConsole {
 
     private final Scanner clavier = new Scanner(System.in, "UTF-8");
     private GestionTaches gestion;
-    private final FichierTaches fichier =
-            new FichierTaches(Path.of(
-                    System.getProperty("taskflow.data", Path.of("data", "taches.tsv").toString())));
+    private final FichierTaches fichier;
     private final ExportExcel export = new ExportExcel();
+    private final Path dossierExports;
+
+    public InterfaceConsole() {
+        this(null);
+    }
+
+    public InterfaceConsole(ConfigurationTaches configuration) {
+        String donnees = configuration == null
+                ? Path.of("data", "taches.tsv").toString()
+                : configuration.getDonnees();
+        String exports = configuration == null
+                ? "exports"
+                : configuration.getExports();
+        fichier = new FichierTaches(Path.of(donnees));
+        dossierExports = Path.of(exports);
+    }
 
     public void executer() {
         System.out.println("TASKFLOW — Gestion des tâches\n");
@@ -109,7 +124,10 @@ public class InterfaceConsole {
         }
 
         try {
-            Path chemin = Path.of(nom);
+            if (Files.notExists(dossierExports)) {
+                Files.createDirectories(dossierExports);
+            }
+            Path chemin = dossierExports.resolve(nom);
             export.exporter(gestion.getTaches(), chemin);
             int nombre = gestion.getTaches().size();
             LOG.info("Export Excel réussi : {} tâche(s) dans {}", nombre, chemin.getFileName());

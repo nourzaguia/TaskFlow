@@ -22,6 +22,36 @@
 
 TaskFlow tient aussi un journal de son fonctionnement dans `logs/taskflow.log` (voir la section « Le journal »).
 
+## Configuration par environnement
+
+Le même JAR peut être lancé avec les environnements `dev`, `test` ou `prod`. L'environnement est choisi par `APP_ENV`; `dev` est utilisé par défaut.
+
+Les fichiers disponibles sont :
+
+- `application.properties` : valeurs de base;
+- `application-dev.properties` : réglages de développement;
+- `application-test.properties` : réglages de test;
+- `application-prod.properties` : réglages de production.
+
+L'ordre de priorité, du plus fort au plus faible, est :
+
+1. Paramètre `-D`, placé avant `-jar`;
+2. Variable d'environnement;
+3. Fichier de l'environnement;
+4. Fichier de base.
+
+Variables prises en charge :
+
+| Variable | Réglage |
+| --- | --- |
+| `APP_ENV` | Environnement dev, test ou prod |
+| `TASKFLOW_DONNEES` | Chemin du fichier TSV |
+| `TASKFLOW_EXPORTS` | Dossier des classeurs Excel |
+| `RAPPORTS_URL` | Adresse du service de rapports |
+| `RAPPORTS_CLE` | Clé secrète du service de rapports |
+
+`RAPPORTS_CLE` ne doit pas être enregistrée dans le dépôt. Copiez `.env.example` vers `.env`, remplissez les valeurs locales et exportez-les dans votre terminal ou votre système. Le fichier `.env` est ignoré par Git.
+
 ## La version du JDK et les prérequis
 
 - JDK 26 pour construire le projet, et Java 26 ou plus récent pour exécuter le JAR (le code est compilé pour Java 26).
@@ -91,9 +121,10 @@ Le fichier de données (`data/taches.tsv`), le journal (`logs/taskflow.log`) et 
 
 ### Rejouer les scénarios de vérification
 
-Depuis la racine du dépôt, le script suivant construit le projet, rejoue les scénarios de `verification/scenarios/` et compare chaque sortie à sa référence. Aucune ligne de différence ne doit s'afficher :
+Depuis la racine du dépôt, le script suivant construit le projet, rejoue les scénarios de `verification/scenarios/` et compare chaque sortie à sa référence. TaskFlow refusant de démarrer sans clé du service de rapports, la variable `RAPPORTS_CLE` doit être définie : copier `.env.example` vers `.env`, y inscrire la clé de test, puis charger ses variables avant de lancer le script. Aucune ligne de différence ne doit s'afficher :
 
 ```bash
+set -a; source .env; set +a
 ./verification/rejouer.sh
 ```
 
