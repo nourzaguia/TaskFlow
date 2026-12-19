@@ -1,10 +1,14 @@
-# TaskFlow
+# TaskFlow 1.2.0
 
-## Équipe
+TaskFlow est une application Java en console qui permet à une équipe de soutien de gérer ses tâches : ajout, priorité, échéance, suivi du statut, sauvegarde, export vers Excel et résumé envoyé au service de rapports. La version 1.2.0 ajoute les tests automatisés, la configuration par environnement, l'image Docker et un pipeline GitHub Actions qui construit, teste et publie chaque version.
+
+La documentation complète du projet, avec toutes les commandes et les captures d'écran, se trouve dans [`docs/Documentation_TaskFlow.docx`](docs/Documentation_TaskFlow.docx).
+
+## Équipe 05
 - Abd El Illah Kasbadji
 - Asma Noufel
 - Fairouz Maameri
-- Nour Zaguia 
+- Nour Zaguia
 - Yasmina Belambri
 
 ## Les fonctionnalités disponibles
@@ -23,11 +27,20 @@
 
 TaskFlow tient aussi un journal de son fonctionnement dans `logs/taskflow.log` (voir la section « Le journal »).
 
+## La version du JDK et les prérequis
+
+- JDK 26 pour construire le projet, et Java 26 ou plus récent pour exécuter le JAR (le code est compilé pour Java 26).
+- Docker Desktop pour lancer TaskFlow dans un conteneur ou installer une version publiée.
+- Une connexion Internet lors de la première utilisation de Maven Wrapper.
+- Aucune installation manuelle de Maven n'est nécessaire.
+
+Maven Wrapper utilise automatiquement la version 3.10.2 de Maven définie dans le fichier `.mvn/wrapper/maven-wrapper.properties`.
+
 ## Configuration par environnement
 
 Le même JAR peut être lancé avec les environnements `dev`, `test` ou `prod`. L'environnement est choisi par `APP_ENV`; `dev` est utilisé par défaut.
 
-Les fichiers disponibles sont :
+Les fichiers disponibles, dans `src/main/resources`, sont :
 
 - `application.properties` : valeurs de base;
 - `application-dev.properties` : réglages de développement;
@@ -41,25 +54,20 @@ L'ordre de priorité, du plus fort au plus faible, est :
 3. Fichier de l'environnement;
 4. Fichier de base.
 
-Variables prises en charge :
+| Variable | Paramètre `-D` | Réglage |
+| --- | --- | --- |
+| `APP_ENV` | `app.env` | Environnement dev, test ou prod |
+| `TASKFLOW_DONNEES` | `taskflow.donnees` | Chemin du fichier TSV (par défaut `data/taches.tsv`) |
+| `TASKFLOW_EXPORTS` | `taskflow.exports` | Dossier des classeurs Excel (par défaut `exports`) |
+| `RAPPORTS_URL` | `rapports.url` | Adresse du service de rapports |
+| `RAPPORTS_CLE` | `rapports.cle` | Clé secrète du service de rapports (obligatoire) |
 
-| Variable | Réglage |
-| --- | --- |
-| `APP_ENV` | Environnement dev, test ou prod |
-| `TASKFLOW_DONNEES` | Chemin du fichier TSV |
-| `TASKFLOW_EXPORTS` | Dossier des classeurs Excel |
-| `RAPPORTS_URL` | Adresse du service de rapports |
-| `RAPPORTS_CLE` | Clé secrète du service de rapports |
+TaskFlow refuse de démarrer si `RAPPORTS_CLE` est absente ou vide, ou si `APP_ENV` désigne un environnement inconnu. La clé ne doit jamais être enregistrée dans le dépôt : copiez `.env.example` vers `.env`, inscrivez la clé de test, puis chargez les variables dans le terminal. Le fichier `.env` est ignoré par Git.
 
-`RAPPORTS_CLE` ne doit pas être enregistrée dans le dépôt. Copiez `.env.example` vers `.env`, remplissez les valeurs locales et exportez-les dans votre terminal ou votre système. Le fichier `.env` est ignoré par Git.
-
-## La version du JDK et les prérequis
-
-- JDK 26 pour construire le projet, et Java 26 ou plus récent pour exécuter le JAR (le code est compilé pour Java 26).
-- Une connexion Internet lors de la première utilisation de Maven Wrapper.
-- Aucune installation manuelle de Maven n'est nécessaire.
-
-Maven Wrapper utilise automatiquement la version 3.10.2 de Maven définie dans le fichier `.mvn/wrapper/maven-wrapper.properties`.
+```bash
+cp .env.example .env
+set -a; source .env; set +a
+```
 
 ## Construire et lancer
 
@@ -84,13 +92,13 @@ Après la construction, Maven génère deux fichiers JAR dans le dossier `target
 - `taskflow-<version>.jar` : JAR standard.
 - `taskflow-<version>-jar-with-dependencies.jar` : JAR exécutable contenant les dépendances.
 
-Pour lancer TaskFlow depuis la racine du dépôt, version 1.1.0 :
+Après avoir chargé les variables du fichier `.env`, lancez TaskFlow depuis la racine du dépôt, version 1.2.0 :
 
 ```bash
-java -jar target/taskflow-1.1.0-jar-with-dependencies.jar
+java -jar target/taskflow-1.2.0-jar-with-dependencies.jar
 ```
 
-La commande suivante fonctionne quelle que soit la version déclarée dans `pom.xml` (par exemple `1.1.0-SNAPSHOT` pendant le développement) :
+La commande suivante fonctionne quelle que soit la version déclarée dans `pom.xml` :
 
 ```bash
 java -jar target/*-jar-with-dependencies.jar
@@ -107,18 +115,27 @@ java "-Dstdout.encoding=UTF-8" -jar $jar.FullName
 
 Le JAR exécutable est généré automatiquement pendant la phase `package` grâce au plugin `maven-assembly-plugin`, avec `Main` comme classe principale.
 
-### Installation à partir de la release
-
-TaskFlow peut aussi être installé sans les sources. Seul Java (version 26 ou plus récente) est nécessaire.
-
-1. Télécharger `taskflow-1.1.0-jar-with-dependencies.jar`, joint à la release v1.1.0 : https://github.com/nourzaguia/TaskFlow/releases/tag/v1.1.0
-2. Ouvrir un terminal dans le dossier qui contient le JAR, puis lancer :
+### Tests et couverture
 
 ```bash
-java -jar taskflow-1.1.0-jar-with-dependencies.jar
+./mvnw verify
 ```
 
-Le fichier de données (`data/taches.tsv`), le journal (`logs/taskflow.log`) et les classeurs exportés sont créés dans ce dossier (voir les sections suivantes).
+Cette commande compile le projet, lance les tests JUnit et produit le rapport de couverture JaCoCo dans `target/site/jacoco/index.html`.
+
+### Lancer avec Docker
+
+Après `./mvnw clean package`, le fichier `compose.yaml` construit l'image `taskflow:1.2.0` et lance TaskFlow avec un volume pour les données et le dossier `exports/` monté sur le poste :
+
+```bash
+docker compose build
+docker compose run --rm taskflow
+docker compose down -v
+```
+
+### Installer une version publiée
+
+Chaque fusion dans `main` publie une image dans GitHub Container Registry : https://github.com/nourzaguia/TaskFlow/pkgs/container/taskflow. L'installation d'une version et le retour à la version précédente sont décrits dans la section 8 de la documentation.
 
 ### Rejouer les scénarios de vérification
 
@@ -146,13 +163,13 @@ set -a; source .env; set +a
 
 ## L’emplacement et le format du fichier de données
 
-Par défaut, les tâches sont enregistrées dans `data/taches.tsv`, chemin relatif au dossier courant (le dossier depuis lequel Java est lancé). Pour lancer TaskFlow depuis un autre dossier, indiquez le chemin du fichier avec la propriété `taskflow.data`, placée avant `-jar`, par exemple :
+Par défaut, les tâches sont enregistrées dans `data/taches.tsv`, chemin relatif au dossier courant (le dossier depuis lequel Java est lancé). Pour utiliser un autre fichier, définissez la variable `TASKFLOW_DONNEES` ou le paramètre `taskflow.donnees`, placé avant `-jar`, par exemple :
 
 ```sh
-java -Dtaskflow.data="C:/chemin/vers/TaskFlow/data/taches.tsv" -jar taskflow-1.1.0-jar-with-dependencies.jar
+java -Dtaskflow.donnees="C:/chemin/vers/TaskFlow/data/taches.tsv" -jar taskflow-1.2.0-jar-with-dependencies.jar
 ```
 
-Sans cette propriété, un lancement depuis un autre dossier utilise ou crée `data/taches.tsv` dans ce dossier. Le format TSV reste compatible avec les fichiers de la version 1.0.0.
+Le format TSV reste compatible avec les fichiers des versions 1.0.0 et 1.1.0.
 
 Chaque ligne représente une tâche et contient cinq champs séparés par des tabulations :
 1. Identifiant.
@@ -163,9 +180,9 @@ Chaque ligne représente une tâche et contient cinq champs séparés par des ta
 
 ## Le fonctionnement de la sauvegarde et du rechargement
 
-1. L’option `6` du menu permet de sauvegarder les tâches. Le dossier `data` et le fichier `taches.tsv` sont créés au besoin. Chaque sauvegarde remplace le contenu du fichier par la liste actuelle des tâches.
+1. L’option `6` du menu permet de sauvegarder les tâches. Le dossier et le fichier de données sont créés au besoin. Chaque sauvegarde remplace le contenu du fichier par la liste actuelle des tâches.
 2. Une sauvegarde est également effectuée lorsque l’utilisateur choisit `0` pour quitter.
-3. Au démarrage, l’application recharge automatiquement les tâches depuis `data/taches.tsv`.
+3. Au démarrage, l’application recharge automatiquement les tâches depuis le fichier de données.
 4. Si le fichier n’existe pas, l’application démarre avec une liste vide. Si le fichier est illisible ou mal formé, elle affiche un message d’erreur et interrompt son démarrage.
 
 ## L’export vers Excel
@@ -174,7 +191,7 @@ L’option `7` du menu exporte toutes les tâches dans un classeur Excel (`.xlsx
 
 1. Choisir `7` dans le menu.
 2. Saisir le nom du fichier, ou appuyer sur Entrée pour utiliser le nom par défaut `taches.xlsx`. L’extension `.xlsx` est ajoutée si elle est absente : `rapport` devient `rapport.xlsx`.
-3. Le classeur est créé dans le dossier courant (le dossier depuis lequel Java est lancé). Un fichier existant du même nom est remplacé.
+3. Le classeur est créé dans le dossier `exports/` (ou dans le dossier défini par `TASKFLOW_EXPORTS`), qui est créé au besoin et ignoré par Git. Un fichier existant du même nom est remplacé.
 
 Le classeur contient une feuille `Tâches` : une ligne d’en-tête, puis une ligne par tâche, avec une colonne par information.
 
@@ -214,16 +231,17 @@ Le journal ne s’affiche pas dans la console : les messages destinés à l’ut
 
 | Fichier | Contenu |
 | --- | --- |
-| [`docs/refactoring.md`](docs/refactoring.md) | Filet de sécurité, diagnostic des mauvaises odeurs et refactorings avant/après |
-| [`docs/build.md`](docs/build.md) | Structure Maven, rôle du `pom.xml`, dépendances, problème Log4j et justification des versions |
-| [`docs/verification.md`](docs/verification.md) | Scénarios de vérification et résultats |
-| [`docs/organisation.md`](docs/organisation.md) | Organisation de l'équipe, backlog et contribution de chaque membre |
+| [`docs/Documentation_TaskFlow.docx`](docs/Documentation_TaskFlow.docx) | Documentation complète de TaskFlow 1.2.0 : démarrage, architecture, tests, configuration, Docker, intégration continue, livraison et contribution |
+| [`docs/refactoring.md`](docs/refactoring.md) | Filet de sécurité, diagnostic des mauvaises odeurs et refactorings avant/après (mini-projet 2) |
+| [`docs/build.md`](docs/build.md) | Structure Maven, rôle du `pom.xml`, dépendances, problème Log4j et justification des versions (mini-projet 2) |
+| [`docs/verification.md`](docs/verification.md) | Scénarios de vérification et résultats (mini-projet 2) |
+| [`docs/organisation.md`](docs/organisation.md) | Organisation de l'équipe, backlog et contribution de chaque membre (mini-projet 2) |
 
 ## Limites et anomalies connues
 
-- Le fichier de données, le journal et les classeurs exportés sont créés par rapport au dossier courant. Lancer TaskFlow depuis un autre dossier sans la propriété `taskflow.data` utilise un autre fichier de données.
+
 - L’export remplace sans confirmation un classeur existant du même nom.
 - Il n’est pas possible de supprimer une tâche.
-- Le fichier `data/taches.tsv` ne doit pas être modifié à la main : une ligne mal formée empêche le démarrage de l’application.
+- Le fichier de données ne doit pas être modifié à la main : une ligne mal formée empêche le démarrage de l’application.
 - Sous Windows, les caractères accentués peuvent s’afficher incorrectement sans les commandes d’encodage indiquées plus haut.
 - Un titre contenant une tabulation est accepté, mais rend le fichier de données mal formé au prochain démarrage (la tabulation sépare les champs du fichier).
