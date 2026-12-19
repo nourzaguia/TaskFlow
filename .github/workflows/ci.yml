@@ -68,3 +68,34 @@ jobs:
           path: target/site/jacoco/
           if-no-files-found: error
 
+  publier:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Récupérer le Dockerfile
+        uses: actions/checkout@v5
+
+      - name: Télécharger le JAR testé
+        uses: actions/download-artifact@v5
+        with:
+          name: taskflow-jar
+          path: target
+
+      - name: Construire et publier l’image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          proprietaire="${GITHUB_REPOSITORY_OWNER,,}"
+          image="ghcr.io/${proprietaire}/taskflow"
+          etiquette="run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" --password-stdin
+          docker build --tag "$image:$etiquette" .
+          docker push "$image:$etiquette"
+          
