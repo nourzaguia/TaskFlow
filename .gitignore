@@ -1,4 +1,8 @@
 target/
 logs/
-.env
+data/
 exports/
+.env
+.env.*
+!.env.example
+*.xlsx
